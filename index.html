@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SILADES - Sistem Tatakelola Keuangan Desa Air Nyatoh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- Firebase Compat SDK untuk koneksi langsung tanpa build step -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      background: linear-gradient(180deg, #dce9f5 0%, #eef5fb 45%, #d6ead7 100%);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      color: #1e293b;
+    }
+    /* Gaya Ribbon Siskeudes Classic */
+    .siskeudes-topbar {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border-bottom: 1px solid #94a3b8;
+    }
+    .siskeudes-menubar {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .menu-btn {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1e293b;
+      border-right: 1px solid #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .menu-btn:hover, .menu-btn.active {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #0369a1;
+      font-weight: 600;
+    }
+    .dropdown-panel {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 310px;
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      border-radius: 0 0 6px 6px;
+      z-index: 100;
+      padding: 6px 0;
+    }
+    .dropdown-header {
+      padding: 6px 14px 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      margin-top: 4px;
+    }
+    .dropdown-header:first-child { border-top: none; margin-top: 0; }
+    .dropdown-item {
+      padding: 6px 14px;
+      font-size: 12.5px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .dropdown-item:hover {
+      background: #e0f2fe;
+      color: #0c4a6e;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #64748b;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .header-banner {
+      background: linear-gradient(90deg, #5b1525 0%, #831d33 35%, #c99a3b 65%, #3f7d20 100%);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      border-bottom: 2px solid #cbd5e1;
+    }
+    .classic-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .classic-table th {
+      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      text-align: left;
+    }
+    .classic-table td {
+      border: 1px solid #e2e8f0;
+      padding: 6px 9px;
+      font-size: 12.5px;
+    }
+    .classic-table tr:nth-child(even) td { background-color: #f8fafc; }
+    .classic-table tr:hover td { background-color: #f0f9ff; }
+    .siskeudes-statusbar {
+      background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+      border-top: 1px solid #94a3b8;
+      font-size: 11.5px;
+      color: #1e293b;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .classic-card { border: none !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP TITLE BAR -->
+  <div class="siskeudes-topbar px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 no-print">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded bg-[#5b1525] text-[#f5d076] font-bold flex items-center justify-center text-xs border border-[#c99a3b] shadow-sm">
+        AN
+      </div>
+      <span class="font-semibold text-xs sm:text-sm text-slate-800">
+        .:: Aplikasi Sistem Tatakelola Keuangan Desa - SILADES (Pemerintah Desa Air Nyatoh)
+      </span>
+      <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs bg-rose-50 text-rose-900 border border-rose-200 font-medium">
+        🎨 Tampilan: Siskeudes Classic
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button onclick="openModal('modalCloud')" id="syncBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1.5 cursor-pointer hover:bg-emerald-200" title="Klik untuk atur koneksi Firebase & Drive">
+        <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
+        <span id="syncText">Sinkron • Lokal (Siap Cloud)</span>
+      </button>
+      <span class="text-xs font-mono text-slate-500 hidden sm:inline">v4.0.2026</span>
+    </div>
+  </div>
+
+  <!-- RIBBON MENU BAR -->
+  <div class="siskeudes-menubar px-2 flex flex-wrap items-center justify-between relative no-print" id="ribbonBar">
+    <div class="flex flex-wrap items-center">
+      <!-- MENU FILE -->
+      <div class="relative">
+        <button class="menu-btn" onclick="toggleDropdown('ddFile')">
+          <span>📁</span> File
+        </button>
+        <div id="ddFile" class="dropdown-panel hidden">
+          <div class="dropdown-header">Akses Pengguna & Keamanan</div>
+          <div class="dropdown-item" onclick="openModal('modalLogin')">🔐 Login Perangkat / Ganti Role</div>
+          <div class="dropdown-item" onclick="logoutRole()">👁️ Mode Pengunjung (Hanya Baca)</div>
+          <div class="dropdown-header">Integrasi Cloud & Tahun Anggaran</div>
+          <div class="dropdown-item" onclick="openModal('modalCloud')">☁️ Konfigurasi Firebase & Google Drive</div>
+          <div class="dropdown-item" onclick="openModal('modalTahun')">📅 Ganti Tahun Anggaran (<span id="menuTaLabel">2026</span>)</div>
+          <div class="dropdown-header">Utilitas</div>
+          <div class="dropdown-item" onclick="seedDemoData()">✨ Isi Contoh Data Simulasi Desa Air Nyatoh</div>
+          <div class="dropdown-item text-red-700" onclick="resetCurrentYearData()">🗑️ Reset Data Tahun Aktif</div>
+        </div>
+      </div>
+
+      <!-- MENU INPUT DATA (TAHAP 1 - 3) -->
+      <div class="relative">
+        <button class="menu-btn" onclick="toggleDropdown('ddInput')">
+          <span>🗂️</span> Input Data
+        </button>
+        <div id="ddInput" class="dropdown-panel hidden" style="min-width: 340px;">
+          <div class="px-3 py-1 text-[11px] text-slate-400 italic border-b border-slate-100">Urut sesuai alur perencanaan & penatausahaan</div>
+          <div class="dropdown-header">Tahap 1 · Persiapan Data Dasar & Perencanaan</div>
+          <div class="dropdown-item" onclick="navigate('data-umum')"><span class="step-badge">1</span> 🏛️ Data Umum & Pejabat Desa</div>
+          <div class="dropdown-item" onclick="navigate('sumber-dana')"><span class="step-badge">2</span> 💧 Sumber Dana APBDes</div>
+          <div class="dropdown-item" onclick="navigate('durk-rkk')"><span class="step-badge">3</span> 📋 DURK & RKK (Per Sumber Dana)</div>
+          <div class="dropdown-item" onclick="navigate('pagu-apbdes')"><span class="step-badge">4</span> 💰 Pagu APBDes (175 Kegiatan & 119 Objek)</div>
+
+          <div class="dropdown-header">Tahap 2 · Dana Masuk & Pembuatan SPP</div>
+          <div class="dropdown-item" onclick="navigate('penerimaan-kas')"><span class="step-badge">5</span> 💵 Penerimaan Kas / Transfer Masuk</div>
+          <div class="dropdown-item" onclick="navigate('spp')"><span class="step-badge">6</span> 📝 Form SPP / Pengajuan Pengeluaran</div>
+          <div class="dropdown-item" onclick="navigate('verifikasi-sekdes')"><span class="step-badge">7</span> 📨 Verifikasi Sekdes & Surat Rekomendasi</div>
+
+          <div class="dropdown-header">Tahap 3 · Pencairan, Pajak & Bank</div>
+          <div class="dropdown-item" onclick="navigate('pembayaran-spp')"><span class="step-badge">8</span> 💳 Pencairan / Pembayaran SPP & Pajak</div>
+          <div class="dropdown-item" onclick="navigate('transaksi-bank')"><span class="step-badge">9</span> 🏦 Transaksi Bank & Setoran Pajak</div>
+        </div>
+      </div>
+
+      <!-- MENU BUKU KAS -->
+      <div class="relative">
+        <button class="menu-btn" onclick="navigate('buku-kas')">
+          <span>📒</span> Buku Kas
+        </button>
+      </div>
+
+      <!-- MENU SPJ -->
+      <div class="relative">
+        <button class="menu-btn" onclick="navigate('spj')">
+          <span>🧾</span> SPJ
+        </button>
+      </div>
+
+      <!-- MENU LAPORAN -->
+      <div class="relative">
+        <button class="menu-btn" onclick="toggleDropdown('ddLaporan')">
+          <span>📊</span> Laporan
+        </button>
+        <div id="ddLaporan" class="dropdown-panel hidden" style="min-width: 310px;">
+          <div class="dropdown-header">Laporan Realisasi Anggaran</div>
+          <div class="dropdown-item" onclick="navigate('lap-kegiatan')">📌 Laporan Realisasi Per Kegiatan</div>
+          <div class="dropdown-item" onclick="navigate('lap-sumber')">💧 Laporan Realisasi Per Sumber Dana</div>
+          <div class="dropdown-item" onclick="navigate('lap-bidang')">🏛️ Laporan Realisasi Per Bidang (5 Bidang)</div>
+          <div class="dropdown-header">Laporan Perencanaan & Usulan</div>
+          <div class="dropdown-item" onclick="navigate('lap-durk')">📑 Laporan DURK Per Sumber Dana</div>
+          <div class="dropdown-item" onclick="navigate('lap-rkk')">🗓️ Matriks RKK (Rencana Kerja Kegiatan)</div>
+        </div>
+      </div>
+
+      <!-- MENU DOKUMEN DRIVE -->
+      <div class="relative">
+        <button class="menu-btn" onclick="navigate('dokumen')">
+          <span>📂</span> Dokumen
+        </button>
+      </div>
+
+      <!-- MENU IMPOR/EKSPOR & CETAK -->
+      <div class="relative">
+        <button class="menu-btn" onclick="navigate('impor-ekspor')">
+          <span>💾</span> Impor/Ekspor & Cetak
+        </button>
+      </div>
+    </div>
+
+    <!-- TOMBOL KANAN -->
+    <div class="flex items-center gap-1.5 py-1 pr-1">
+      <button onclick="navigate('dashboard')" class="px-2.5 py-1 text-xs font-semibold rounded bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100">
+        🏠 Dashboard
+      </button>
+      <button onclick="toggleFullscreen()" class="px-2.5 py-1 text-xs font-medium rounded bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">
+        ⛶ Fullscreen
+      </button>
+    </div>
+  </div>
+
+  <!-- SUB-MOTTO BAR -->
+  <div class="bg-white/80 border-b border-slate-300 py-1 px-4 text-center text-xs font-medium text-slate-700 no-print">
+    Mewujudkan Tatakelola Keuangan Pemerintah Desa Air Nyatoh yang Akuntabel, Transparan, dan Tertib Administrasi
+  </div>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 pb-16">
+    <div class="classic-card overflow-hidden">
+      <!-- INSTITUTIONAL BANNER HEADER -->
+      <div class="header-banner px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 id="headerDesaName" class="text-base sm:text-lg font-extrabold tracking-wide uppercase">
+            PEMERINTAH DESA AIR NYATOH
+          </h1>
+          <p id="headerSubInfo" class="text-[11px] text-amber-100">
+            Kecamatan Simpang Teritip, Kabupaten Bangka Barat • Tahun Anggaran 2026
+          </p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <span id="activeModuleBadge" class="px-3 py-1 rounded bg-black/30 border border-white/30 text-xs font-semibold">
+            Dashboard & Monitoring
+          </span>
+          <button onclick="renderCurrentView()" class="px-2.5 py-1 rounded bg-white text-slate-800 text-xs font-semibold shadow-sm hover:bg-slate-100">
+            🔄 Muat Ulang
+          </button>
+        </div>
+      </div>
+
+      <!-- DYNAMIC VIEW CONTAINER -->
+      <div id="appContent" class="p-4 sm:p-5 bg-white min-h-[540px]"></div>
+    </div>
+  </main>
+
+  <!-- FLOATING TA SWITCHER BADGE -->
+  <div class="fixed bottom-9 right-4 z-40 no-print">
+    <div class="bg-[#1e293b] text-white px-3 py-1.5 rounded-full shadow-lg border border-slate-600 flex items-center gap-2 text-xs font-bold">
+      <span>📅 TA <span id="floatingTa">2026</span></span>
+      <button onclick="openModal('modalTahun')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 px-2 py-0.5 rounded-full text-[11px] font-extrabold">
+        Ganti
+      </button>
+    </div>
+  </div>
+
+  <!-- BOTTOM STATUS BAR -->
+  <footer class="siskeudes-statusbar fixed bottom-0 left-0 right-0 px-3 py-1 flex flex-wrap items-center justify-between gap-2 z-30 no-print">
+    <div>Copyright ©2026 SILADES - Pemerintah Desa Air Nyatoh (Kec. Simpang Teritip)</div>
+    <div id="liveClock" class="font-medium">Memuat waktu...</div>
+    <div id="statusRole" class="font-semibold text-slate-800">Login : Mode PENGUNJUNG (Hanya Baca), Tahun 2026</div>
+    <div id="statusDb" class="font-semibold text-emerald-800">Database: LocalStorage (Siap Sinkron Firebase)</div>
+  </footer>
+
+  <!-- MODAL: LOGIN ROLE -->
+  <div id="modalLogin" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg border border-slate-300 max-w-md w-full p-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-2 mb-4">
+        <h3 class="font-bold text-slate-800">🔐 Login Hak Akses Perangkat Desa</h3>
+        <button onclick="closeModal('modalLogin')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-semibold mb-1">Pilih Jabatan / Role</label>
+          <select id="loginRoleSelect" class="w-full border border-slate-300 rounded px-3 py-2">
+            <option value="KAUR_KEUANGAN">Kaur Keuangan / Bendahara (Akses Penuh)</option>
+            <option value="SEKDES">Sekretaris Desa / Verifikator SPP & SPJ</option>
+            <option value="KADES">Kepala Desa (Monitoring & Approval)</option>
+            <option value="PKA">Pelaksana Kegiatan / PKA (DURK, RKK & SPP)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Masukkan PIN Akses</label>
+          <input type="password" id="loginPinInput" placeholder="Default: 1111 / 2222 / 3333 / 4444" class="w-full border border-slate-300 rounded px-3 py-2" />
+          <p class="text-[11px] text-slate-500 mt-1">PIN Default: Kaur Keuangan (<b>1111</b>), Sekdes (<b>2222</b>), Kades (<b>3333</b>), PKA (<b>4444</b>).</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('modalLogin')" class="px-3 py-1.5 rounded border text-slate-600">Batal</button>
+          <button onclick="submitLogin()" class="px-4 py-1.5 rounded bg-[#5b1525] text-white font-semibold hover:bg-[#3e0d18]">Masuk Sistem</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GANTI TAHUN ANGGARAN -->
+  <div id="modalTahun" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg border border-slate-300 max-w-sm w-full p-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-2 mb-4">
+        <h3 class="font-bold text-slate-800">📅 Pilih Tahun Anggaran (TA)</h3>
+        <button onclick="closeModal('modalTahun')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <select id="selectTahunAnggaran" class="w-full border border-slate-300 rounded px-3 py-2 font-bold">
+          <option value="2025">Tahun Anggaran 2025</option>
+          <option value="2026" selected>Tahun Anggaran 2026</option>
+          <option value="2027">Tahun Anggaran 2027</option>
+        </select>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('modalTahun')" class="px-3 py-1.5 rounded border">Batal</button>
+          <button onclick="changeTahunAnggaran()" class="px-4 py-1.5 rounded bg-sky-700 text-white font-semibold">Terapkan TA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KONFIGURASI FIREBASE & GOOGLE DRIVE -->
+  <div id="modalCloud" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg border border-slate-300 max-w-2xl w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2 mb-3">
+        <h3 class="font-bold text-slate-800">☁️ Konfigurasi Cloud: Firebase Database & Google Drive</h3>
+        <button onclick="closeModal('modalCloud')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="space-y-4 text-xs sm:text-sm">
+        <div class="bg-amber-50 border border-amber-200 rounded p-3 text-amber-900">
+          <b>Info Arsitektur:</b> Aplikasi tetap berjalan normal secara lokal (offline-first). Isi konfigurasi di bawah ini agar data otomatis tersinkronisasi <i>real-time</i> ke <b>Firebase</b> dan unggahan file langsung masuk ke folder <b>Google Drive Desa Air Nyatoh</b>.
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">1. URL Web App Google Apps Script (Jembatan Google Drive)</label>
+          <input type="text" id="cfgDriveUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full border border-slate-300 rounded px-3 py-2 font-mono text-xs" />
+          <p class="text-[11px] text-slate-500 mt-1">Tempel URL hasil Deploy file <code>Code.gs</code> sebagai Web App (Akses: Anyone).</p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">2. Firebase Config JSON (Realtime Database)</label>
+          <textarea id="cfgFirebaseJson" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "databaseURL": "https://nama-project-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "..."}' class="w-full border border-slate-300 rounded px-3 py-2 font-mono text-xs"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">Salin objek konfigurasi Firebase Web App Anda (pastikan <code>databaseURL</code> tercantum).</p>
+        </div>
+
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t">
+          <button onclick="testDriveConnection()" class="px-3 py-1.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 font-semibold hover:bg-emerald-100">
+            🔌 Uji Koneksi Drive
+          </button>
+          <div class="flex gap-2">
+            <button onclick="closeModal('modalCloud')" class="px-3 py-1.5 rounded border">Tutup</button>
+            <button onclick="saveCloudConfig()" class="px-4 py-1.5 rounded bg-[#5b1525] text-white font-semibold hover:bg-[#3e0d18]">💾 Simpan & Hubungkan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="master-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
