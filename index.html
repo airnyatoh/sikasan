@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIKASAN - Sistem Keuangan Desa Air Nyatoh</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232e7d32'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='32' font-weight='bold' fill='%23ffd54f' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" href="logo-pemdes.png" />
   <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -43,6 +43,16 @@
     .login-header {
       background: linear-gradient(180deg, #5b1525 0%, #3e0d18 100%);
       color: #fff; padding: 18px 20px; text-align: center; border-bottom: 3px solid #c99a3b;
+    }
+    .login-logo-wrap {
+      width: 68px; height: 68px; margin: 0 auto 8px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #c99a3b; border-radius: 10px;
+      padding: 5px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .login-logo-wrap img {
+      width: 100%; height: 100%; object-fit: contain;
     }
     .login-header .badge-pemkab {
       display: inline-block; background: rgba(201,154,59,0.22); border: 1px solid #c99a3b;
@@ -86,8 +96,11 @@
     }
     .win-titlebar-left { display: flex; align-items: center; gap: 8px; }
     .win-title-icon {
-      width: 16px; height: 16px; border-radius: 3px; background: #43a047; color: #ffd54f;
-      display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px;
+      width: 18px; height: 18px; border-radius: 3px; background: #ffffff;
+      display: inline-flex; align-items: center; justify-content: center; padding: 1px; overflow: hidden;
+    }
+    .win-title-icon img {
+      width: 100%; height: 100%; object-fit: contain;
     }
 
     /* Sub-header Toolbar */
@@ -161,11 +174,13 @@
       display: flex; align-items: flex-start; justify-content: space-between;
     }
     .pemkab-crest {
-      width: 58px; height: 64px; background: #fff; border: 2px solid #1b5e20; border-radius: 6px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.15); padding: 4px; text-align: center;
+      width: 68px; height: 74px; background: #fff; border: 2px solid #1b5e20; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.18); padding: 5px; overflow: hidden;
     }
-    .pemkab-crest span { font-size: 8px; font-weight: 800; color: #1b5e20; line-height: 1.1; }
+    .pemkab-crest img {
+      width: 100%; height: 100%; object-fit: contain;
+    }
     .pemkab-title-box { text-align: right; }
     .pemkab-title-box h2 {
       margin: 0; font-size: 16px; font-weight: 800; color: #1c2833; letter-spacing: 0.6px;
@@ -409,6 +424,9 @@
 <div id="login-screen">
   <div class="login-card">
     <div class="login-header">
+      <div class="login-logo-wrap">
+        <img src="logo-pemdes.png" alt="Logo Pemerintah Desa Air Nyatoh" />
+      </div>
       <div class="badge-pemkab">PEMERINTAH KABUPATEN BANGKA BARAT</div>
       <h1>SIKASAN</h1>
       <p>Sistem Keuangan Desa Air Nyatoh • Kec. Simpang Teritip</p>
@@ -444,7 +462,9 @@
   <!-- Top Window Bar -->
   <div class="win-titlebar">
     <div class="win-titlebar-left">
-      <span class="win-title-icon">S</span>
+      <span class="win-title-icon">
+        <img src="logo-pemdes.png" alt="Logo" />
+      </span>
       <span>SIKASAN - Sistem Keuangan Desa Air Nyatoh</span>
     </div>
     <div style="font-size:11px; color:#cfd8dc;">Kabupaten Bangka Barat • TA <span id="top-ta">2026</span></div>
@@ -523,9 +543,8 @@
   <!-- ================= DESKTOP WORKSPACE ================= -->
   <div class="desktop-canvas">
     <div class="wallpaper-header">
-      <div class="pemkab-crest" title="Pemerintah Kabupaten Bangka Barat">
-        <div style="font-size:20px;">🛡️</div>
-        <span>BANGKA<br>BARAT</span>
+      <div class="pemkab-crest" title="Pemerintah Desa Air Nyatoh - Kabupaten Bangka Barat">
+        <img src="logo-pemdes.png" alt="Logo Pemdes Air Nyatoh" />
       </div>
       <div class="pemkab-title-box">
         <h2>PEMERINTAH KABUPATEN BANGKA BARAT</h2>
