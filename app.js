@@ -14,6 +14,7 @@ const DEFAULT_FIREBASE_CONFIG = {
 };
 
 const STORAGE_KEY = "SIKASAN_AIR_NYATOH_V1";
+const SESSION_KEY = "SIKASAN_ACTIVE_SESSION_V1";
 
 // Akun Utama Bawaan (Tidak pernah ditampilkan di layar login)
 const DEFAULT_USERS = [
@@ -38,6 +39,7 @@ let state = {
 let currentUser = null;
 let dbRef = null;
 let isFirebaseConnected = false;
+let isSyncingToServer = false;
 
 // Selection & Form Mode states
 let selectedAPBId = null;
@@ -46,7 +48,7 @@ let apbMode = "view"; // view | add | edit
 let selectedSPPId = null;
 let sppMode = "view"; // view | add | edit
 
-// ==================== FORMATTERS ====================
+// ==================== FORMATTERS & LOADING ANIMATION ====================
 function formatRupiah(angka) {
   const num = Number(angka) || 0;
   return "Rp " + num.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -61,12 +63,28 @@ function uid(prefix) {
   return prefix + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
 }
 
+function showCloudToast(message) {
+  const toast = document.getElementById("cloud-toast");
+  const textEl = document.getElementById("cloud-toast-text");
+  if (textEl) textEl.textContent = message || "Menyimpan & menyinkronkan data ke server...";
+  if (toast) toast.classList.add("show");
+}
+
+function hideCloudToast() {
+  const toast = document.getElementById("cloud-toast");
+  if (toast) toast.classList.remove("show");
+}
+
 // ==================== INITIALIZATION ====================
 window.addEventListener("DOMContentLoaded", () => {
   loadLocalState();
-  initFirebase();
   populateMasterDropdowns();
   startClock();
+
+  // Cek sesi login tersimpan agar tetap di halaman utama saat halaman di-reload
+  restoreSavedSession();
+
+  initFirebase();
 
   // Close top menus when clicking outside
   document.addEventListener("click", (e) => {
@@ -85,21 +103,78 @@ function loadLocalState() {
       if (!state.users || state.users.length === 0) state.users = [...DEFAULT_USERS];
     }
   } catch (err) {
-    console.error("Gagal memuat local state:", err);
+    console.warn("Gagal memuat local state:", err);
   }
 }
 
-function persistState() {
+function persistState(statusMsg = "Menyimpan & menyinkronkan data ke server...") {
+  // 1. Simpan instan ke penyimpanan lokal browser
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  if (dbRef && isFirebaseConnected) {
+
+  // 2. Sinkronisasi ke Firebase dengan indikator animasi loading/saving
+  if (dbRef) {
+    isSyncingToServer = true;
+    showCloudToast(statusMsg);
+    updateCloudStatusUI(isFirebaseConnected, true);
+
+    const slowNetTimer = setTimeout(() => {
+      if (isSyncingToServer) {
+        showCloudToast("Sinyal lambat / terputus • Menyimpan otomatis saat terhubung ke server...");
+      }
+    }, 2200);
+
     dbRef.set({
       profil: state.profil,
       users: state.users,
       apbdes: state.apbdes,
       spp: state.spp,
       updatedAt: new Date().toISOString()
-    }).catch((e) => console.warn("Sync Firebase warning:", e));
+    }).then(() => {
+      clearTimeout(slowNetTimer);
+      isSyncingToServer = false;
+      isFirebaseConnected = true;
+      updateCloudStatusUI(true, false);
+      hideCloudToast();
+    }).catch((e) => {
+      clearTimeout(slowNetTimer);
+      isSyncingToServer = false;
+      console.warn("Sync Firebase tertunda (tersimpan lokal):", e);
+      updateCloudStatusUI(false, false);
+      setTimeout(hideCloudToast, 1500);
+    });
+  } else {
+    showCloudToast("Menyimpan data ke penyimpanan lokal...");
+    setTimeout(hideCloudToast, 650);
   }
+}
+
+function bindFirebaseYearNode(ta) {
+  if (typeof firebase === "undefined" || !firebase.apps.length) return;
+  const db = firebase.database();
+  if (dbRef) dbRef.off();
+  dbRef = db.ref("sikasan_data_" + ta);
+
+  if (currentUser) {
+    showCloudToast("Memuat data Tahun Anggaran " + ta + " dari server...");
+  }
+
+  dbRef.on("value", (snapshot) => {
+    const val = snapshot.val();
+    if (val) {
+      if (val.profil) state.profil = val.profil;
+      if (val.users && val.users.length) state.users = val.users;
+      state.apbdes = val.apbdes || [];
+      state.spp = val.spp || [];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      refreshAllViews();
+    }
+    if (!isSyncingToServer) hideCloudToast();
+  }, (err) => {
+    // Penanganan senyap tanpa popup alert saat awal membuka web
+    console.warn("Info koneksi database:", err.message);
+    if (!isSyncingToServer) hideCloudToast();
+    updateCloudStatusUI(false, false);
+  });
 }
 
 function initFirebase() {
@@ -109,51 +184,55 @@ function initFirebase() {
     if (savedCfg) cfg = JSON.parse(savedCfg);
   } catch (e) {}
 
-  document.getElementById("cloud-json-box").value = JSON.stringify(cfg, null, 2);
+  const cfgBox = document.getElementById("cloud-json-box");
+  if (cfgBox) cfgBox.value = JSON.stringify(cfg, null, 2);
 
   try {
+    if (typeof firebase === "undefined") {
+      updateCloudStatusUI(false, false);
+      return;
+    }
     if (!firebase.apps.length) {
       firebase.initializeApp(cfg);
     }
     const db = firebase.database();
-    dbRef = db.ref("sikasan_data_" + state.tahun);
 
     db.ref(".info/connected").on("value", (snap) => {
       isFirebaseConnected = !!snap.val();
-      updateCloudStatusUI(isFirebaseConnected);
-    });
-
-    dbRef.on("value", (snapshot) => {
-      const val = snapshot.val();
-      if (val) {
-        if (val.profil) state.profil = val.profil;
-        if (val.users && val.users.length) state.users = val.users;
-        state.apbdes = val.apbdes || [];
-        state.spp = val.spp || [];
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        refreshAllViews();
-      } else {
-        // Seed initial cloud node if empty
-        persistState();
+      updateCloudStatusUI(isFirebaseConnected, isSyncingToServer);
+      if (isFirebaseConnected) {
+        if (!isSyncingToServer) hideCloudToast();
+      } else if (currentUser) {
+        showCloudToast("Sinyal terputus • Mencoba menghubungkan kembali ke server...");
       }
     });
+
+    bindFirebaseYearNode(state.tahun);
   } catch (err) {
-    console.error("Firebase init error:", err);
-    updateCloudStatusUI(false);
+    // Tidak memunculkan popup alert saat gagal inisialisasi awal
+    console.warn("Firebase offline mode:", err);
+    updateCloudStatusUI(false, false);
+    hideCloudToast();
   }
 }
 
-function updateCloudStatusUI(online) {
+function updateCloudStatusUI(online, syncing = false) {
   const pill = document.getElementById("firebase-status-pill");
   const foot = document.getElementById("footer-db");
-  if (online) {
+  if (!pill || !foot) return;
+
+  if (syncing) {
+    pill.classList.remove("offline");
+    pill.textContent = "⏳ Menyinkronkan ke Server...";
+    foot.textContent = "Database: Menyinkronkan Data...";
+  } else if (online) {
     pill.classList.remove("offline");
     pill.textContent = "✓ Terhubung • Firebase Cloud";
     foot.textContent = "Database: Firebase Cloud (Online)";
   } else {
     pill.classList.add("offline");
-    pill.textContent = "⚠ Mode Lokal (Offline)";
-    foot.textContent = "Database: Lokal Browser (Offline)";
+    pill.textContent = "⏳ Menghubungkan / Mode Lokal";
+    foot.textContent = "Database: Lokal Browser (Menunggu Sinyal)";
   }
 }
 
@@ -168,7 +247,35 @@ function saveCloudConfig() {
   }
 }
 
-// ==================== AUTHENTICATION ====================
+// ==================== AUTHENTICATION & PERSISTENT SESSION ====================
+function restoreSavedSession() {
+  try {
+    const rawSession = localStorage.getItem(SESSION_KEY);
+    if (!rawSession) return;
+    const saved = JSON.parse(rawSession);
+    if (saved && saved.username && saved.ta) {
+      const validUser = state.users.find(
+        (u) => u.username.toLowerCase() === saved.username.toLowerCase()
+      ) || saved;
+      currentUser = validUser;
+      state.tahun = saved.ta;
+      applyAuthenticatedUI(validUser, saved.ta);
+    }
+  } catch (e) {
+    localStorage.removeItem(SESSION_KEY);
+  }
+}
+
+function applyAuthenticatedUI(userObj, ta) {
+  document.getElementById("top-ta").textContent = ta;
+  document.getElementById("wall-ta").textContent = ta;
+  document.getElementById("footer-user").textContent = `Login : ${userObj.role} (${userObj.username}), Tahun ${ta}`;
+
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("app-shell").style.display = "flex";
+  refreshAllViews();
+}
+
 function handleLogin(e) {
   e.preventDefault();
   const ta = document.getElementById("login-ta").value;
@@ -182,6 +289,7 @@ function handleLogin(e) {
   if (!found) {
     document.getElementById("login-error").style.display = "block";
     document.getElementById("login-pass").value = "";
+    alert("Peringatan: ID Pengguna atau Kata Sandi tidak sesuai! Silakan periksa kembali.");
     return;
   }
 
@@ -189,33 +297,27 @@ function handleLogin(e) {
   currentUser = found;
   state.tahun = ta;
 
-  document.getElementById("top-ta").textContent = ta;
-  document.getElementById("wall-ta").textContent = ta;
-  document.getElementById("footer-user").textContent = `Login : ${found.role} (${found.username}), Tahun ${ta}`;
+  // Simpan sesi agar tetap login ketika halaman di-reload
+  localStorage.setItem(SESSION_KEY, JSON.stringify({
+    username: found.username,
+    title: found.title,
+    role: found.role,
+    ta: ta
+  }));
 
-  document.getElementById("login-screen").style.display = "none";
-  document.getElementById("app-shell").style.display = "flex";
-
-  // Re-bind Firebase node to selected Tahun Anggaran
-  if (firebase.apps.length) {
-    dbRef = firebase.database().ref("sikasan_data_" + state.tahun);
-    dbRef.on("value", (snapshot) => {
-      const val = snapshot.val();
-      if (val) {
-        if (val.profil) state.profil = val.profil;
-        if (val.users && val.users.length) state.users = val.users;
-        state.apbdes = val.apbdes || [];
-        state.spp = val.spp || [];
-        refreshAllViews();
-      }
-    });
-  }
-
-  refreshAllViews();
+  applyAuthenticatedUI(found, ta);
+  bindFirebaseYearNode(state.tahun);
 }
 
 function logoutApp() {
+  if (!confirm("Keluar dan kunci aplikasi SIKASAN? Anda harus login kembali untuk masuk.")) {
+    return;
+  }
+  localStorage.removeItem(SESSION_KEY);
   currentUser = null;
+  closeAllWindows();
+  hideCloudToast();
+  document.getElementById("login-user").value = "";
   document.getElementById("login-pass").value = "";
   document.getElementById("app-shell").style.display = "none";
   document.getElementById("login-screen").style.display = "flex";
@@ -274,7 +376,8 @@ function startClock() {
     const opts = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
     const tgl = now.toLocaleDateString("id-ID", opts);
     const jam = now.toTimeString().slice(0, 8);
-    document.getElementById("footer-clock").textContent = `${tgl} ${jam}`;
+    const el = document.getElementById("footer-clock");
+    if (el) el.textContent = `${tgl} ${jam}`;
   };
   update();
   setInterval(update, 1000);
@@ -282,28 +385,31 @@ function startClock() {
 
 // ==================== MASTER DROPDOWNS ====================
 function populateMasterDropdowns() {
-  // Bidang dropdowns
   const filterBid = document.getElementById("filter-apbdes-bidang");
   const apbBid = document.getElementById("apb-bidang");
-  MASTER_BIDANG.forEach((b) => {
-    filterBid.add(new Option(`${b.kode} - ${b.nama}`, b.kode));
-    apbBid.add(new Option(`${b.kode} - ${b.nama}`, b.kode));
-  });
-
-  // Sumber Dana dropdowns
-  const sdSelects = ["filter-apbdes-sd", "apb-sumber", "filter-spp-sd", "mon-filter-sd"];
-  sdSelects.forEach((id) => {
-    const sel = document.getElementById(id);
-    MASTER_SUMBER_DANA.forEach((sd) => {
-      sel.add(new Option(`${sd.kode} - ${sd.nama}`, sd.kode));
+  if (typeof MASTER_BIDANG !== "undefined") {
+    MASTER_BIDANG.forEach((b) => {
+      filterBid.add(new Option(`${b.kode} - ${b.nama}`, b.kode));
+      apbBid.add(new Option(`${b.kode} - ${b.nama}`, b.kode));
     });
-  });
+  }
 
-  // Objek Belanja dropdown
+  const sdSelects = ["filter-apbdes-sd", "apb-sumber", "filter-spp-sd", "mon-filter-sd"];
+  if (typeof MASTER_SUMBER_DANA !== "undefined") {
+    sdSelects.forEach((id) => {
+      const sel = document.getElementById(id);
+      MASTER_SUMBER_DANA.forEach((sd) => {
+        sel.add(new Option(`${sd.kode} - ${sd.nama}`, sd.kode));
+      });
+    });
+  }
+
   const apbObj = document.getElementById("apb-objek");
-  MASTER_OBJEK_BELANJA.forEach((o) => {
-    apbObj.add(new Option(`${o.kode} - ${o.nama}`, o.kode));
-  });
+  if (typeof MASTER_OBJEK_BELANJA !== "undefined") {
+    MASTER_OBJEK_BELANJA.forEach((o) => {
+      apbObj.add(new Option(`${o.kode} - ${o.nama}`, o.kode));
+    });
+  }
 
   onChangeAPBBidang();
 }
@@ -312,9 +418,11 @@ function onChangeAPBBidang() {
   const bid = document.getElementById("apb-bidang").value || "01";
   const kegSel = document.getElementById("apb-kegiatan");
   kegSel.innerHTML = "";
-  MASTER_KEGIATAN.filter((k) => k.bidang === bid).forEach((k) => {
-    kegSel.add(new Option(`${k.kode} - ${k.nama}`, k.kode));
-  });
+  if (typeof MASTER_KEGIATAN !== "undefined") {
+    MASTER_KEGIATAN.filter((k) => k.bidang === bid).forEach((k) => {
+      kegSel.add(new Option(`${k.kode} - ${k.nama}`, k.kode));
+    });
+  }
 }
 
 // ==================== CORE INTEGRATION CALCULATIONS ====================
@@ -388,8 +496,8 @@ function saveAPBDes() {
     return;
   }
 
-  const kegObj = MASTER_KEGIATAN.find((k) => k.kode === kodeKeg);
-  const rekObj = MASTER_OBJEK_BELANJA.find((o) => o.kode === kodeRek);
+  const kegObj = (typeof MASTER_KEGIATAN !== "undefined") ? MASTER_KEGIATAN.find((k) => k.kode === kodeKeg) : null;
+  const rekObj = (typeof MASTER_OBJEK_BELANJA !== "undefined") ? MASTER_OBJEK_BELANJA.find((o) => o.kode === kodeRek) : null;
 
   if (apbMode === "add") {
     const newItem = {
@@ -429,7 +537,7 @@ function saveAPBDes() {
 
   apbMode = "view";
   setAPBFormEnabled(false);
-  persistState();
+  persistState("Menyimpan Pagu APBDes ke server...");
   refreshAllViews();
 }
 
@@ -444,7 +552,7 @@ function deleteAPBDes() {
   state.apbdes = state.apbdes.filter((a) => a.id !== selectedAPBId);
   selectedAPBId = null;
   setAPBFormEnabled(false);
-  persistState();
+  persistState("Menghapus rincian APBDes & memperbarui server...");
   refreshAllViews();
 }
 
@@ -481,20 +589,17 @@ function renderAPBDesTable() {
     return true;
   });
 
-  // Sort by kodeKeg then kodeRek
   filtered.sort((a, b) => a.kodeKeg.localeCompare(b.kodeKeg) || a.kodeRek.localeCompare(b.kodeRek));
 
   const tbody = document.getElementById("tbody-apbdes");
   tbody.innerHTML = "";
 
   let totalPagu = 0;
-  let totalUsed = 0;
 
   filtered.forEach((item) => {
     const used = getUsedAmountForAPBDes(item.id);
     const sisa = item.pagu - used;
     totalPagu += item.pagu;
-    totalUsed += used;
 
     const tr = document.createElement("tr");
     if (item.id === selectedAPBId) tr.classList.add("selected");
@@ -522,7 +627,6 @@ function renderAPBDesTable() {
 
   document.getElementById("apbdes-counter").textContent = `${filtered.length} Item • ${formatRupiah(totalPagu)}`;
 
-  // Update KPI row
   const allPagu = state.apbdes.reduce((s, x) => s + x.pagu, 0);
   const allUsed = state.spp.reduce((s, x) => s + x.jumlah, 0);
   const allSisa = allPagu - allUsed;
@@ -588,7 +692,6 @@ function updateSPPBudgetPreview() {
     afterEl.classList.remove("danger");
   }
 
-  // Auto-fill uraian if adding and still empty
   if (sppMode === "add" && !document.getElementById("spp-uraian").value.trim()) {
     document.getElementById("spp-uraian").value = `${item.kodeKeg} ${item.namaKeg} - ${item.uraian}`;
   }
@@ -673,17 +776,12 @@ function saveSPP() {
   const usedOther = getUsedAmountForAPBDes(apbdesId, excludeId);
   const sisaTersedia = apbItem.pagu - usedOther;
 
+  // POPUP KOTAK PERINGATAN SAAT ANGGARAN TIDAK CUKUP
   if (jumlah > sisaTersedia) {
     alert(
-      `PENOLAKAN OTOMATIS SIKASAN:
-
-Jumlah SPP (${formatRupiah(jumlah)}) melebihi Sisa Pagu Anggaran APBDes (${formatRupiah(sisaTersedia)}) pada:
-` +
-      `• Kegiatan: ${apbItem.kodeKeg} ${apbItem.namaKeg}
-` +
-      `• Rekening: ${apbItem.kodeRek} (${apbItem.sumberDana})
-
-` +
+      `PENOLAKAN OTOMATIS SIKASAN:\n\nJumlah SPP (${formatRupiah(jumlah)}) melebihi Sisa Pagu Anggaran APBDes (${formatRupiah(sisaTersedia)}) pada:\n` +
+      `• Kegiatan: ${apbItem.kodeKeg} ${apbItem.namaKeg}\n` +
+      `• Rekening: ${apbItem.kodeRek} (${apbItem.sumberDana})\n\n` +
       `Silakan sesuaikan nominal SPP agar tidak melebihi sisa pagu.`
     );
     return;
@@ -720,7 +818,7 @@ Jumlah SPP (${formatRupiah(jumlah)}) melebihi Sisa Pagu Anggaran APBDes (${forma
 
   sppMode = "view";
   setSPPFormEnabled(false);
-  persistState();
+  persistState("Menyimpan data SPP & memperbarui sisa pagu ke server...");
   refreshAllViews();
   selectSPPRow(selectedSPPId);
 }
@@ -731,7 +829,7 @@ function deleteSPP() {
   state.spp = state.spp.filter((s) => s.id !== selectedSPPId);
   selectedSPPId = null;
   setSPPFormEnabled(false);
-  persistState();
+  persistState("Menghapus SPP & mengembalikan sisa pagu ke server...");
   refreshAllViews();
 }
 
@@ -910,7 +1008,7 @@ function saveProfil() {
     sekdes: document.getElementById("prof-sekdes").value.trim(),
     kaur: document.getElementById("prof-kaur").value.trim()
   };
-  persistState();
+  persistState("Menyimpan profil desa ke server...");
   closeModal("modal-profil");
   alert("Profil Desa & Pejabat Penandatangan berhasil disimpan.");
 }
@@ -960,7 +1058,7 @@ function saveUserAccount() {
   document.getElementById("usr-name").value = "";
   document.getElementById("usr-title").value = "";
   document.getElementById("usr-pass").value = "";
-  persistState();
+  persistState("Menyimpan akun pengguna ke server...");
   renderUsersTable();
   alert(`Akun "${username}" berhasil disimpan!`);
 }
@@ -968,7 +1066,7 @@ function saveUserAccount() {
 function deleteUserAccount(username) {
   if (!confirm(`Hapus akun "${username}"?`)) return;
   state.users = state.users.filter((u) => u.username !== username);
-  persistState();
+  persistState("Memperbarui daftar akun ke server...");
   renderUsersTable();
 }
 
@@ -990,7 +1088,7 @@ function importAllJSON(event) {
       const parsed = JSON.parse(e.target.result);
       if (parsed.apbdes && parsed.spp) {
         state = { ...state, ...parsed };
-        persistState();
+        persistState("Memulihkan data backup ke server...");
         refreshAllViews();
         alert("Data backup SIKASAN berhasil dipulihkan!");
       } else {
