@@ -32,7 +32,7 @@
 
     /* ================= LOGIN SCREEN (NUANSA PESISIR & MAROON-EMAS) ================= */
     #login-screen {
-      position: fixed; inset: 0; z-index: 9999;
+      position: fixed; inset: 0; z-index: 9000;
       background: linear-gradient(160deg, #0b3c5d 0%, #1d6fa5 48%, #5b1525 100%);
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
@@ -44,7 +44,6 @@
       background: linear-gradient(180deg, #5b1525 0%, #3e0d18 100%);
       color: #fff; padding: 18px 20px; text-align: center; border-bottom: 3px solid #c99a3b;
     }
-    /* Logo Login Tanpa Kotak Putih */
     .login-logo-wrap {
       width: 76px; height: 76px; margin: 0 auto 8px;
       display: flex; align-items: center; justify-content: center;
@@ -86,7 +85,6 @@
     /* ================= DESKTOP SHELL (SISKEUDES CLASSIC) ================= */
     #app-shell { display: none; flex-direction: column; height: 100vh; width: 100vw; }
 
-    /* Top Window Title Bar */
     .win-titlebar {
       background: linear-gradient(180deg, #2d3e32 0%, #1b281f 100%);
       color: #fff; height: 28px; padding: 0 10px;
@@ -95,14 +93,10 @@
     }
     .win-titlebar-left { display: flex; align-items: center; gap: 8px; }
     .win-title-icon {
-      width: 18px; height: 18px;
-      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
     }
-    .win-title-icon img {
-      width: 100%; height: 100%; object-fit: contain;
-    }
+    .win-title-icon img { width: 100%; height: 100%; object-fit: contain; }
 
-    /* Sub-header Toolbar */
     .app-subbar {
       background: linear-gradient(180deg, #f8f9f6 0%, #e4e8df 100%);
       border-bottom: 1px solid #b8c2b9; padding: 4px 10px;
@@ -155,7 +149,6 @@
     .dropdown-item:hover { background: #2e7d32; color: #fff; }
     .dropdown-sep { height: 1px; background: #d4dad4; margin: 3px 6px; }
 
-    /* Running Motto Banner */
     .motto-bar {
       background: linear-gradient(180deg, #ffffff 0%, #eef3ed 100%);
       border-bottom: 1px solid #b5c0b6; text-align: center; padding: 3px 8px;
@@ -181,10 +174,8 @@
       position: relative; z-index: 2; padding: 14px 24px;
       display: flex; align-items: flex-start; justify-content: space-between;
     }
-    /* Logo Pojok Kiri Atas Tanpa Kotak Putih */
     .pemkab-crest {
-      width: 72px; height: 78px;
-      display: flex; align-items: center; justify-content: center;
+      width: 72px; height: 78px; display: flex; align-items: center; justify-content: center;
     }
     .pemkab-crest img {
       width: 100%; height: 100%; object-fit: contain;
@@ -215,7 +206,6 @@
       box-shadow: 0 3px 8px rgba(0,0,0,0.25);
     }
 
-    /* Panorama Pesisir: Ombak Laut, Bagan Tancap, Perahu Nelayan & Kelapa Pantai */
     .coastal-horizon {
       width: 100%; height: 225px; position: relative; z-index: 1; pointer-events: none;
       background-repeat: repeat-x; background-position: bottom center;
@@ -260,7 +250,6 @@
       flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
     }
 
-    /* Search & Summary Strip */
     .filter-strip {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
@@ -273,7 +262,6 @@
       font-weight: 800; color: #1b5e20; font-size: 12px;
     }
 
-    /* Classic Data Grid */
     .grid-wrapper {
       flex: 1; min-height: 180px; max-height: 290px; overflow: auto;
       background: #fff; border: 1px solid #7f9db9;
@@ -298,7 +286,6 @@
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .center { text-align: center; }
 
-    /* Sumber Dana Badges */
     .sd-badge {
       display: inline-block; padding: 1px 6px; border-radius: 3px; font-weight: 800; font-size: 10.5px;
       border: 1px solid rgba(0,0,0,0.15);
@@ -311,7 +298,6 @@
     .sd-PBK { background: #fce4ec; color: #880e4f; }
     .sd-DLL { background: #eceff1; color: #37474f; }
 
-    /* Detail Form Box */
     .detail-box {
       background: #f5f4ee; border: 1px solid #b5bdb6; padding: 9px 11px; border-radius: 3px;
     }
@@ -340,7 +326,6 @@
       border-color: #2e7d32; background: #fffff5; outline: none;
     }
 
-    /* Real-time Budget Integration Panel inside SPP */
     .budget-monitor-card {
       background: linear-gradient(180deg, #ffffff 0%, #f1f8e9 100%);
       border: 1px solid #66bb6a; border-left: 4px solid #2e7d32;
@@ -362,7 +347,6 @@
     .bm-after { color: #1b5e20; }
     .bm-after.danger { color: #c62828; }
 
-    /* Classic Bottom Action Bar */
     .win-actionbar {
       background: #dcd9c8; border-top: 1px solid #9fa89f; padding: 6px 12px;
       display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
@@ -372,14 +356,16 @@
       background: linear-gradient(180deg, #ffffff 0%, #e1e4dc 100%);
       font-weight: 700; font-size: 11.5px; color: #1e261f; cursor: pointer;
       display: inline-flex; align-items: center; gap: 5px; min-width: 84px; justify-content: center;
+      transition: transform 0.08s ease, box-shadow 0.15s ease;
     }
+    .btn-sis:active:not(:disabled) { transform: scale(0.97); }
     .btn-sis:hover:not(:disabled) { background: linear-gradient(180deg, #f0f9f0 0%, #cde6ce 100%); border-color: #2e7d32; }
     .btn-sis:disabled { opacity: 0.48; cursor: not-allowed; }
     .btn-sis.primary { background: linear-gradient(180deg, #43a047 0%, #2e7d32 100%); color: #fff; border-color: #1b5e20; }
     .btn-sis.primary:hover:not(:disabled) { background: linear-gradient(180deg, #4caf50 0%, #388e3c 100%); }
     .btn-sis.danger { background: linear-gradient(180deg, #e53935 0%, #c62828 100%); color: #fff; border-color: #8e0000; }
+    .btn-sis.danger:hover:not(:disabled) { background: linear-gradient(180deg, #ef5350 0%, #d32f2f 100%); }
 
-    /* Bottom Status Bar */
     .status-footer {
       background: #424242; color: #f5f5f5; height: 24px; padding: 0 12px;
       display: grid; grid-template-columns: 1.4fr 1fr 1.2fr 1.2fr; align-items: center;
@@ -388,7 +374,6 @@
     .status-footer div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; border-right: 1px solid #616161; }
     .status-footer div:last-child { border-right: none; text-align: right; }
 
-    /* Cards / KPI strip */
     .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .kpi-card {
       background: #fff; border: 1px solid #b5bdb6; border-radius: 3px; padding: 7px 10px;
@@ -397,16 +382,14 @@
     .kpi-card small { font-size: 10.5px; font-weight: 700; color: #546357; display: block; }
     .kpi-card strong { font-size: 14px; color: #1b5e20; display: block; margin-top: 2px; }
 
-    /* Progress bar */
     .prog-wrap { width: 100%; background: #e0e0e0; height: 12px; border-radius: 2px; overflow: hidden; position: relative; }
     .prog-fill { height: 100%; background: #43a047; transition: width 0.25s; }
     .prog-fill.warn { background: #fb8c00; }
     .prog-fill.full { background: #1565c0; }
     .prog-text { position: absolute; inset: 0; font-size: 9.5px; font-weight: 800; text-align: center; line-height: 12px; color: #111; }
 
-    /* Modal Dialog */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000;
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 2000;
       align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
@@ -414,24 +397,111 @@
       background: #ece9d8; border: 2px solid #4f5d52; border-radius: 5px;
       width: 650px; max-width: 100%; max-height: 90vh; display: flex; flex-direction: column;
       box-shadow: 0 15px 40px rgba(0,0,0,0.45); overflow: hidden;
+      animation: popupSpring 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     }
 
-    /* ================= ANIMASI LOADING / MENYIMPAN SERVER ================= */
-    #cloud-toast {
-      position: fixed; bottom: 32px; right: 16px; z-index: 9500;
-      background: rgba(27, 40, 31, 0.95); color: #fff;
-      border: 1px solid #c99a3b; border-radius: 5px;
-      padding: 8px 14px; font-size: 11.5px; font-weight: 600;
-      display: none; align-items: center; gap: 9px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
-    }
-    #cloud-toast.show { display: flex; }
-    .sikasan-spinner {
-      width: 15px; height: 15px; border: 2.5px solid rgba(255,255,255,0.28);
-      border-top-color: #ffd54f; border-radius: 50%;
-      animation: sikasanSpin 0.75s linear infinite; flex-shrink: 0;
+    /* ================= POPUP OVERLAY LOADING & INTERACTIVE DIALOG ================= */
+    @keyframes popupSpring {
+      0% { opacity: 0; transform: scale(0.9) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     @keyframes sikasanSpin { to { transform: rotate(360deg); } }
+    @keyframes pulseBar {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* Popup Loading Tengah Layar (Login, Memuat & Menyimpan Data) */
+    #loading-overlay {
+      display: none; position: fixed; inset: 0; z-index: 12000;
+      background: rgba(13, 28, 20, 0.62); backdrop-filter: blur(2.5px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    #loading-overlay.show { display: flex; }
+    .loading-modal-box {
+      width: 390px; max-width: 100%; background: #f8f9f6;
+      border: 2px solid #c99a3b; border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55); overflow: hidden;
+      animation: popupSpring 0.22s ease-out;
+    }
+    .loading-modal-top {
+      background: linear-gradient(180deg, #5b1525 0%, #3e0d18 100%);
+      color: #ffd54f; padding: 10px 14px; font-weight: 800; font-size: 12.5px;
+      display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #c99a3b;
+    }
+    .loading-modal-body {
+      padding: 20px 18px 18px; text-align: center; background: #ece9d8;
+    }
+    .big-spinner-ring {
+      width: 46px; height: 46px; margin: 0 auto 12px;
+      border: 4px solid rgba(46, 125, 50, 0.2);
+      border-top-color: #2e7d32; border-right-color: #c99a3b;
+      border-radius: 50%; animation: sikasanSpin 0.8s linear infinite;
+    }
+    .loading-title {
+      font-size: 14px; font-weight: 800; color: #1b5e20; margin-bottom: 5px;
+    }
+    .loading-sub {
+      font-size: 11.5px; color: #37474f; line-height: 1.45; margin-bottom: 12px;
+    }
+    .loading-progress-strip {
+      height: 5px; width: 100%; border-radius: 3px; overflow: hidden;
+      background: linear-gradient(90deg, #2e7d32, #ffd54f, #5b1525, #2e7d32);
+      background-size: 200% 100%; animation: pulseBar 1.4s linear infinite;
+    }
+    .loading-slow-actions {
+      display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #9aa89c;
+    }
+
+    /* Kotak Dialog Popup Interaktif (Peringatan Pagu, Validasi, Sukses & Konfirmasi) */
+    #sikasan-dialog-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 13000;
+      background: rgba(0, 0, 0, 0.58); backdrop-filter: blur(2px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    #sikasan-dialog-backdrop.open { display: flex; }
+    .sikasan-dialog-box {
+      width: 470px; max-width: 100%; background: #ece9d8;
+      border: 2px solid #4f5d52; border-radius: 7px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.6); overflow: hidden;
+      animation: popupSpring 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    .dlg-header {
+      padding: 10px 14px; color: #fff; font-weight: 800; font-size: 12.5px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 2px solid rgba(0,0,0,0.2);
+    }
+    .dlg-header.warning { background: linear-gradient(180deg, #d32f2f 0%, #9a0007 100%); }
+    .dlg-header.confirm { background: linear-gradient(180deg, #5b1525 0%, #3e0d18 100%); border-bottom-color: #c99a3b; }
+    .dlg-header.success { background: linear-gradient(180deg, #43a047 0%, #1b5e20 100%); }
+    .dlg-header.info    { background: linear-gradient(180deg, #1976d2 0%, #0d47a1 100%); }
+
+    .dlg-body {
+      padding: 16px 18px; display: flex; gap: 14px; align-items: flex-start;
+      background: #f7f6f0;
+    }
+    .dlg-icon-badge {
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    }
+    .dlg-icon-badge.warning { background: #ffebee; border: 2px solid #ef5350; }
+    .dlg-icon-badge.confirm { background: #fff8e1; border: 2px solid #c99a3b; }
+    .dlg-icon-badge.success { background: #e8f5e9; border: 2px solid #66bb6a; }
+    .dlg-icon-badge.info    { background: #e3f2fd; border: 2px solid #42a5f5; }
+
+    .dlg-content { flex: 1; font-size: 12.5px; line-height: 1.5; color: #1d241e; }
+    .dlg-content h4 { margin: 0 0 6px; font-size: 14px; font-weight: 800; color: #111; }
+    .dlg-detail-table {
+      width: 100%; border-collapse: collapse; margin-top: 9px; font-size: 11.5px;
+      background: #fff; border: 1px solid #cfd8dc;
+    }
+    .dlg-detail-table td { padding: 5px 8px; border-bottom: 1px solid #eceff1; }
+    .dlg-detail-table td:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .dlg-footer {
+      background: #dcd9c8; border-top: 1px solid #9fa89f; padding: 9px 14px;
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
 
     @media (max-width: 820px) {
       .budget-monitor-card, .kpi-row { grid-template-columns: repeat(2, 1fr); }
@@ -487,7 +557,6 @@
 
 <!-- ==================== 2. MAIN APPLICATION SHELL ==================== -->
 <div id="app-shell">
-  <!-- Top Window Bar -->
   <div class="win-titlebar">
     <div class="win-titlebar-left">
       <span class="win-title-icon">
@@ -498,7 +567,6 @@
     <div style="font-size:11px; color:#cfd8dc;">Kabupaten Bangka Barat • TA <span id="top-ta">2026</span></div>
   </div>
 
-  <!-- Sub-header Toolbar -->
   <div class="app-subbar">
     <div class="subbar-left">
       <span class="app-brand-pill">🏛️ Aplikasi Sistem Tatakelola Keuangan Desa - SIKASAN</span>
@@ -514,7 +582,6 @@
     </div>
   </div>
 
-  <!-- Classic Menu Bar -->
   <div class="menubar" id="main-menubar">
     <div class="menu-item">
       <button class="menu-btn" onclick="toggleMenu(this)">📁 File ▾</button>
@@ -563,12 +630,10 @@
   </div>
   <input type="file" id="import-json-file" accept=".json" style="display:none" onchange="importAllJSON(event)" />
 
-  <!-- Motto Bar -->
   <div class="motto-bar">
     Mewujudkan Tatakelola Keuangan Desa Air Nyatoh yang Akuntabel dan Transparan
   </div>
 
-  <!-- ================= DESKTOP WORKSPACE (NUANSA PESISIR) ================= -->
   <div class="desktop-canvas">
     <div class="wallpaper-header">
       <div class="pemkab-crest" title="Pemerintah Desa Air Nyatoh - Kabupaten Bangka Barat">
@@ -590,7 +655,7 @@
     <div class="coastal-horizon"></div>
 
     <!-- ===================================================================== -->
-    <!-- WINDOW 1: INPUT APBDES (BIDANG -> KEGIATAN -> OBJEK -> SUMBER DANA)   -->
+    <!-- WINDOW 1: INPUT APBDES                                                -->
     <!-- ===================================================================== -->
     <div id="win-apbdes" class="siskeudes-window">
       <div class="win-header">
@@ -678,7 +743,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- WINDOW 2: SPP PELAKSANA KEGIATAN (TERINTEGRASI DENGAN PAGU APBDES)    -->
+    <!-- WINDOW 2: SPP PELAKSANA KEGIATAN                                      -->
     <!-- ===================================================================== -->
     <div id="win-spp" class="siskeudes-window">
       <div class="win-header">
@@ -714,7 +779,6 @@
           </table>
         </div>
 
-        <!-- REAL-TIME BUDGET INTEGRATION MONITOR -->
         <div class="budget-monitor-card" id="spp-budget-card">
           <div class="bm-item">
             <small>1. Pagu Anggaran APBDes</small>
@@ -792,7 +856,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- WINDOW 3: MONITORING SERAPAN & SISA ANGGARAN PER REKENING & SUMBER    -->
+    <!-- WINDOW 3: MONITORING SERAPAN & SISA ANGGARAN                          -->
     <!-- ===================================================================== -->
     <div id="win-monitoring" class="siskeudes-window">
       <div class="win-header">
@@ -839,7 +903,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- WINDOW 4: BUKU KAS UMUM (BKU) OTOMATIS DARI SPP                       -->
+    <!-- WINDOW 4: BUKU KAS UMUM (BKU)                                         -->
     <!-- ===================================================================== -->
     <div id="win-bku" class="siskeudes-window">
       <div class="win-header">
@@ -873,7 +937,6 @@
     </div>
   </div>
 
-  <!-- Bottom Classic Status Bar -->
   <div class="status-footer">
     <div>Copyright &copy; 2026 SIKASAN - Pemerintah Desa Air Nyatoh</div>
     <div id="footer-clock">Kamis, 10 Desember 2026</div>
@@ -982,21 +1045,56 @@
   </div>
 </div>
 
-<!-- Indikator Animasi Loading / Menyimpan ke Server -->
-<div id="cloud-toast">
-  <div class="sikasan-spinner"></div>
-  <span id="cloud-toast-text">Menyimpan & menyinkronkan data ke server...</span>
+<!-- ==================== POPUP LOADING OVERLAY TENGAH LAYAR ==================== -->
+<div id="loading-overlay">
+  <div class="loading-modal-box">
+    <div class="loading-modal-top">
+      <span>⏳ SIKASAN • PROSES SINKRONISASI SERVER</span>
+    </div>
+    <div class="loading-modal-body">
+      <div class="big-spinner-ring"></div>
+      <div class="loading-title" id="loading-title-text">Memproses Data...</div>
+      <div class="loading-sub" id="loading-sub-text">Mohon tunggu sebentar, sistem sedang menghubungkan ke server...</div>
+      <div class="loading-progress-strip"></div>
+      <div class="loading-slow-actions" id="loading-slow-actions">
+        <div style="font-size:11px; color:#b71c1c; font-weight:700; margin-bottom:6px;">
+          ⚠️ Koneksi internet lambat / terputus. Data tetap aman tersimpan di perangkat.
+        </div>
+        <button type="button" class="btn-sis" onclick="hideLoadingModal()">Lanjutkan Bekerja di Latar Belakang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== KOTAK DIALOG POPUP INTERAKTIF ==================== -->
+<div id="sikasan-dialog-backdrop">
+  <div class="sikasan-dialog-box" role="dialog" aria-modal="true">
+    <div class="dlg-header info" id="dlg-header">
+      <span id="dlg-header-title">ℹ️ Informasi SIKASAN</span>
+      <button type="button" class="win-close-x" onclick="closeSikasanDialog(false)">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div class="dlg-icon-badge info" id="dlg-icon">ℹ️</div>
+      <div class="dlg-content">
+        <h4 id="dlg-title">Judul Dialog</h4>
+        <div id="dlg-message">Pesan dialog...</div>
+      </div>
+    </div>
+    <div class="dlg-footer" id="dlg-footer">
+      <button type="button" class="btn-sis primary" id="dlg-btn-ok" onclick="closeSikasanDialog(true)">OK, Mengerti</button>
+    </div>
+  </div>
 </div>
 
 <!-- Hidden Print Area -->
 <div id="print-area" style="display:none;"></div>
 
-<!-- Muat Master Referensi Desa (opsional jika file master-data.js tersedia di folder yang sama) -->
+<!-- Muat Master Referensi Desa -->
 <script src="master-data.js"></script>
 
 <script>
 // ============================================================================
-// SIKASAN - Sistem Keuangan Desa Air Nyatoh (Self-Contained Engine)
+// SIKASAN - Sistem Keuangan Desa Air Nyatoh (Interactive Dialog & Loading)
 // ============================================================================
 
 const DEFAULT_FIREBASE_CONFIG = {
@@ -1016,7 +1114,6 @@ const DEFAULT_USERS = [
   { username: "admin", passHash: btoa("airnyatoh2026"), title: "Kaur Keuangan Desa Air Nyatoh", role: "BENDAHARA" }
 ];
 
-// Normalisasi Master Referensi dari master-data.js (mendukung format SILADES_MASTER maupun MASTER_*)
 function buildNormalizedMaster() {
   const sm = window.SILADES_MASTER || {};
   const bidangList = (typeof MASTER_BIDANG !== "undefined" && Array.isArray(MASTER_BIDANG))
@@ -1109,6 +1206,7 @@ let currentUser = null;
 let dbRef = null;
 let isFirebaseConnected = false;
 let isSyncingToServer = false;
+let slowFallbackTimer = null;
 
 let selectedAPBId = null;
 let apbMode = "view";
@@ -1116,7 +1214,107 @@ let apbMode = "view";
 let selectedSPPId = null;
 let sppMode = "view";
 
-// ==================== FORMATTERS & LOADING ANIMATION ====================
+// ==================== POPUP LOADING & DIALOG INTERAKTIF ====================
+function showLoadingModal(title, subtitle, allowSlowFallback = true) {
+  const ov = document.getElementById("loading-overlay");
+  const tEl = document.getElementById("loading-title-text");
+  const sEl = document.getElementById("loading-sub-text");
+  const slowBox = document.getElementById("loading-slow-actions");
+
+  if (tEl) tEl.textContent = title || "Memproses Data...";
+  if (sEl) sEl.textContent = subtitle || "Mohon tunggu sebentar...";
+  if (slowBox) slowBox.style.display = "none";
+  if (ov) ov.classList.add("show");
+
+  clearTimeout(slowFallbackTimer);
+  if (allowSlowFallback) {
+    slowFallbackTimer = setTimeout(() => {
+      if (slowBox) slowBox.style.display = "block";
+    }, 2400);
+  }
+}
+
+function hideLoadingModal() {
+  clearTimeout(slowFallbackTimer);
+  const ov = document.getElementById("loading-overlay");
+  if (ov) ov.classList.remove("show");
+}
+
+let dialogResolveCallback = null;
+
+function showSikasanDialog({
+  type = "info", // 'warning' | 'confirm' | 'success' | 'info'
+  headerTitle = "Informasi SIKASAN",
+  title = "",
+  htmlMessage = "",
+  okText = "OK, Mengerti",
+  cancelText = null
+}) {
+  return new Promise((resolve) => {
+    dialogResolveCallback = resolve;
+
+    const backdrop = document.getElementById("sikasan-dialog-backdrop");
+    const header = document.getElementById("dlg-header");
+    const hTitle = document.getElementById("dlg-header-title");
+    const icon = document.getElementById("dlg-icon");
+    const titleEl = document.getElementById("dlg-title");
+    const msgEl = document.getElementById("dlg-message");
+    const footer = document.getElementById("dlg-footer");
+
+    const icons = {
+      warning: "⚠️",
+      confirm: "❓",
+      success: "✅",
+      info: "ℹ️"
+    };
+
+    header.className = "dlg-header " + type;
+    hTitle.textContent = (icons[type] || "ℹ️") + " " + headerTitle;
+    icon.className = "dlg-icon-badge " + type;
+    icon.textContent = icons[type] || "ℹ️";
+    titleEl.textContent = title;
+    msgEl.innerHTML = htmlMessage;
+
+    const okBtnClass = type === "warning" ? "btn-sis danger" : "btn-sis primary";
+    let btnsHtml = "";
+    if (cancelText) {
+      btnsHtml += `<button type="button" class="btn-sis" onclick="closeSikasanDialog(false)">${cancelText}</button>`;
+    }
+    btnsHtml += `<button type="button" class="${okBtnClass}" id="dlg-btn-ok" onclick="closeSikasanDialog(true)">${okText}</button>`;
+    footer.innerHTML = btnsHtml;
+
+    backdrop.classList.add("open");
+    setTimeout(() => {
+      const okBtn = document.getElementById("dlg-btn-ok");
+      if (okBtn) okBtn.focus();
+    }, 30);
+  });
+}
+
+function closeSikasanDialog(result) {
+  const backdrop = document.getElementById("sikasan-dialog-backdrop");
+  if (backdrop) backdrop.classList.remove("open");
+  if (typeof dialogResolveCallback === "function") {
+    const cb = dialogResolveCallback;
+    dialogResolveCallback = null;
+    cb(result);
+  }
+}
+
+document.addEventListener("keydown", (e) => {
+  const dlg = document.getElementById("sikasan-dialog-backdrop");
+  if (dlg && dlg.classList.contains("open")) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeSikasanDialog(false);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      closeSikasanDialog(true);
+    }
+  }
+});
+
+// ==================== FORMATTERS ====================
 function formatRupiah(angka) {
   const num = Number(angka) || 0;
   return "Rp " + num.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1131,18 +1329,6 @@ function uid(prefix) {
   return prefix + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
 }
 
-function showCloudToast(message) {
-  const toast = document.getElementById("cloud-toast");
-  const textEl = document.getElementById("cloud-toast-text");
-  if (textEl) textEl.textContent = message || "Menyimpan & menyinkronkan data ke server...";
-  if (toast) toast.classList.add("show");
-}
-
-function hideCloudToast() {
-  const toast = document.getElementById("cloud-toast");
-  if (toast) toast.classList.remove("show");
-}
-
 // ==================== INITIALIZATION ====================
 window.addEventListener("DOMContentLoaded", () => {
   REF_DATA = buildNormalizedMaster();
@@ -1150,10 +1336,7 @@ window.addEventListener("DOMContentLoaded", () => {
   populateMasterDropdowns();
   startClock();
 
-  // Pulihkan sesi login jika halaman di-reload (F5/Refresh)
   restoreSavedSession();
-
-  // Hubungkan ke Firebase secara senyap tanpa popup error awal
   initFirebase();
 
   document.addEventListener("click", (e) => {
@@ -1176,19 +1359,13 @@ function loadLocalState() {
   }
 }
 
-function persistState(statusMsg = "Menyimpan & menyinkronkan data ke server...") {
+function persistState(loadingTitle = "Menyimpan Data...", loadingSub = "Menyinkronkan perubahan ke server Firebase Cloud...") {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
   if (dbRef) {
     isSyncingToServer = true;
-    showCloudToast(statusMsg);
+    showLoadingModal(loadingTitle, loadingSub, true);
     updateCloudStatusUI(isFirebaseConnected, true);
-
-    const slowNetTimer = setTimeout(() => {
-      if (isSyncingToServer) {
-        showCloudToast("Sinyal lambat / terputus • Menyimpan otomatis saat server terhubung...");
-      }
-    }, 2000);
 
     dbRef.set({
       profil: state.profil,
@@ -1197,32 +1374,37 @@ function persistState(statusMsg = "Menyimpan & menyinkronkan data ke server...")
       spp: state.spp,
       updatedAt: new Date().toISOString()
     }).then(() => {
-      clearTimeout(slowNetTimer);
       isSyncingToServer = false;
       isFirebaseConnected = true;
       updateCloudStatusUI(true, false);
-      hideCloudToast();
+      setTimeout(hideLoadingModal, 350);
     }).catch((e) => {
-      clearTimeout(slowNetTimer);
       isSyncingToServer = false;
       console.warn("Sync Firebase tertunda (tersimpan lokal):", e);
       updateCloudStatusUI(false, false);
-      setTimeout(hideCloudToast, 1500);
+      hideLoadingModal();
     });
   } else {
-    showCloudToast("Menyimpan data ke penyimpanan lokal...");
-    setTimeout(hideCloudToast, 650);
+    showLoadingModal(loadingTitle, "Menyimpan data ke penyimpanan lokal perangkat...", false);
+    setTimeout(hideLoadingModal, 550);
   }
 }
 
-function bindFirebaseYearNode(ta) {
-  if (typeof firebase === "undefined" || !firebase.apps.length) return;
+function bindFirebaseYearNode(ta, showLoader = false) {
+  if (typeof firebase === "undefined" || !firebase.apps.length) {
+    if (showLoader) hideLoadingModal();
+    return;
+  }
   const db = firebase.database();
   if (dbRef) dbRef.off();
   dbRef = db.ref("sikasan_data_" + ta);
 
-  if (currentUser) {
-    showCloudToast("Memuat data Tahun Anggaran " + ta + " dari server...");
+  if (showLoader) {
+    showLoadingModal(
+      "Memuat Database TA " + ta,
+      "Mengambil data APBDes, SPP & Sisa Pagu dari server...",
+      true
+    );
   }
 
   dbRef.on("value", (snapshot) => {
@@ -1235,10 +1417,12 @@ function bindFirebaseYearNode(ta) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       refreshAllViews();
     }
-    if (!isSyncingToServer) hideCloudToast();
+    if (!isSyncingToServer) {
+      setTimeout(hideLoadingModal, 300);
+    }
   }, (err) => {
     console.warn("Info koneksi database:", err.message);
-    if (!isSyncingToServer) hideCloudToast();
+    if (!isSyncingToServer) hideLoadingModal();
     updateCloudStatusUI(false, false);
   });
 }
@@ -1266,18 +1450,12 @@ function initFirebase() {
     db.ref(".info/connected").on("value", (snap) => {
       isFirebaseConnected = !!snap.val();
       updateCloudStatusUI(isFirebaseConnected, isSyncingToServer);
-      if (isFirebaseConnected) {
-        if (!isSyncingToServer) hideCloudToast();
-      } else if (currentUser) {
-        showCloudToast("Sinyal terputus • Mencoba menghubungkan kembali ke server...");
-      }
     });
 
-    bindFirebaseYearNode(state.tahun);
+    bindFirebaseYearNode(state.tahun, false);
   } catch (err) {
     console.warn("Firebase offline mode:", err);
     updateCloudStatusUI(false, false);
-    hideCloudToast();
   }
 }
 
@@ -1301,14 +1479,26 @@ function updateCloudStatusUI(online, syncing = false) {
   }
 }
 
-function saveCloudConfig() {
+async function saveCloudConfig() {
   try {
     const parsed = JSON.parse(document.getElementById("cloud-json-box").value);
     localStorage.setItem("SIKASAN_FB_CONFIG", JSON.stringify(parsed));
-    alert("Konfigurasi Firebase berhasil disimpan. Halaman akan dimuat ulang untuk menghubungkan.");
+    closeModal("modal-cloud");
+    await showSikasanDialog({
+      type: "success",
+      headerTitle: "Konfigurasi Tersimpan",
+      title: "Konfigurasi Firebase Diperbarui",
+      htmlMessage: "Pengaturan koneksi server berhasil disimpan. Halaman akan dimuat ulang untuk menghubungkan.",
+      okText: "Muat Ulang Sekarang"
+    });
     location.reload();
   } catch (e) {
-    alert("Format JSON tidak valid! Periksa tanda kurung dan tanda petik.");
+    showSikasanDialog({
+      type: "warning",
+      headerTitle: "Kesalahan Format JSON",
+      title: "Format Konfigurasi Tidak Valid",
+      htmlMessage: "Periksa kembali tanda kurung kurawal <code>{ }</code> dan tanda kutip pada teks JSON Firebase."
+    });
   }
 }
 
@@ -1347,40 +1537,65 @@ function handleLogin(e) {
   const userIn = document.getElementById("login-user").value.trim().toLowerCase();
   const passIn = document.getElementById("login-pass").value;
 
-  const found = state.users.find(
-    (u) => u.username.toLowerCase() === userIn && u.passHash === btoa(passIn)
+  showLoadingModal(
+    "Memverifikasi Akses Pengguna...",
+    "Memeriksa kredensial akun dan menyiapkan Tahun Anggaran " + ta + "...",
+    false
   );
 
-  if (!found) {
-    document.getElementById("login-error").style.display = "block";
-    document.getElementById("login-pass").value = "";
-    alert("Peringatan: ID Pengguna atau Kata Sandi tidak sesuai! Silakan periksa kembali.");
-    return;
-  }
+  setTimeout(() => {
+    const found = state.users.find(
+      (u) => u.username.toLowerCase() === userIn && u.passHash === btoa(passIn)
+    );
 
-  document.getElementById("login-error").style.display = "none";
-  currentUser = found;
-  state.tahun = ta;
+    if (!found) {
+      hideLoadingModal();
+      document.getElementById("login-error").style.display = "block";
+      document.getElementById("login-pass").value = "";
+      showSikasanDialog({
+        type: "warning",
+        headerTitle: "Akses Ditolak",
+        title: "ID Pengguna atau Kata Sandi Salah",
+        htmlMessage: "Pastikan ID Pengguna dan Kata Sandi yang Anda masukkan sudah benar untuk masuk ke sistem SIKASAN Desa Air Nyatoh."
+      });
+      return;
+    }
 
-  localStorage.setItem(SESSION_KEY, JSON.stringify({
-    username: found.username,
-    title: found.title,
-    role: found.role,
-    ta: ta
-  }));
+    document.getElementById("login-error").style.display = "none";
+    currentUser = found;
+    state.tahun = ta;
 
-  applyAuthenticatedUI(found, ta);
-  bindFirebaseYearNode(state.tahun);
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      username: found.username,
+      title: found.title,
+      role: found.role,
+      ta: ta
+    }));
+
+    applyAuthenticatedUI(found, ta);
+    bindFirebaseYearNode(state.tahun, true);
+
+    setTimeout(() => {
+      if (!isSyncingToServer) hideLoadingModal();
+    }, 650);
+  }, 450);
 }
 
-function logoutApp() {
-  if (!confirm("Keluar dan kunci aplikasi SIKASAN? Anda harus login kembali untuk masuk.")) {
-    return;
-  }
+async function logoutApp() {
+  const yakin = await showSikasanDialog({
+    type: "confirm",
+    headerTitle: "Konfirmasi Keluar",
+    title: "Keluar & Kunci Aplikasi SIKASAN?",
+    htmlMessage: "Sesi aktif akan ditutup. Anda harus memasukkan kembali <b>ID Pengguna</b> dan <b>Kata Sandi</b> untuk masuk.",
+    okText: "Ya, Keluar Sekarang",
+    cancelText: "Batal"
+  });
+  if (!yakin) return;
+
   localStorage.removeItem(SESSION_KEY);
   currentUser = null;
   closeAllWindows();
-  hideCloudToast();
+  hideLoadingModal();
   document.getElementById("login-user").value = "";
   document.getElementById("login-pass").value = "";
   document.getElementById("app-shell").style.display = "none";
@@ -1548,7 +1763,12 @@ function saveAPBDes() {
   const pagu = Number(document.getElementById("apb-pagu").value) || 0;
 
   if (!kodeKeg || !kodeRek || !sumberDana || pagu <= 0) {
-    alert("Lengkapi Kegiatan, Objek Belanja, Sumber Dana, dan Jumlah Pagu (> 0)!");
+    showSikasanDialog({
+      type: "warning",
+      headerTitle: "Data Belum Lengkap",
+      title: "Lengkapi Isian Pagu APBDes",
+      htmlMessage: "Pastikan <b>Kegiatan</b>, <b>Objek Belanja</b>, <b>Sumber Dana</b>, dan <b>Jumlah Pagu (&gt; Rp 0)</b> sudah diisi dengan benar."
+    });
     return;
   }
 
@@ -1574,7 +1794,18 @@ function saveAPBDes() {
     if (idx >= 0) {
       const used = getUsedAmountForAPBDes(selectedAPBId);
       if (pagu < used) {
-        alert(`Pagu baru (${formatRupiah(pagu)}) tidak boleh lebih kecil dari total SPP yang sudah digunakan (${formatRupiah(used)})!`);
+        showSikasanDialog({
+          type: "warning",
+          headerTitle: "Validasi Pagu APBDes",
+          title: "Pagu Baru Lebih Kecil dari Realisasi SPP",
+          htmlMessage: `
+            Nilai pagu baru tidak boleh lebih kecil dari total SPP yang sudah diajukan pada rekening ini.
+            <table class="dlg-detail-table">
+              <tr><td>Total SPP Sudah Terpakai</td><td style="color:#e65100;">${formatRupiah(used)}</td></tr>
+              <tr><td>Pagu Baru yang Diinput</td><td style="color:#c62828;">${formatRupiah(pagu)}</td></tr>
+            </table>
+          `
+        });
         return;
       }
       state.apbdes[idx] = {
@@ -1593,22 +1824,37 @@ function saveAPBDes() {
 
   apbMode = "view";
   setAPBFormEnabled(false);
-  persistState("Menyimpan Pagu APBDes ke server...");
+  persistState("Menyimpan Pagu APBDes...", "Menyimpan rincian anggaran & menyinkronkan ke server...");
   refreshAllViews();
 }
 
-function deleteAPBDes() {
+async function deleteAPBDes() {
   if (!selectedAPBId) return;
   const usedCount = getSPPCountForAPBDes(selectedAPBId);
   if (usedCount > 0) {
-    alert(`Item anggaran ini sudah digunakan pada ${usedCount} SPP! Hapus SPP terkait terlebih dahulu sebelum menghapus item APBDes.`);
+    showSikasanDialog({
+      type: "warning",
+      headerTitle: "Tidak Dapat Menghapus",
+      title: "Anggaran Sudah Digunakan pada SPP",
+      htmlMessage: `Item anggaran ini sudah digunakan pada <b>${usedCount} transaksi SPP</b>. Hapus SPP terkait terlebih dahulu sebelum menghapus rincian APBDes ini.`
+    });
     return;
   }
-  if (!confirm("Hapus item rincian APBDes terpilih?")) return;
+
+  const yakin = await showSikasanDialog({
+    type: "confirm",
+    headerTitle: "Konfirmasi Hapus APBDes",
+    title: "Hapus Rincian Anggaran Terpilih?",
+    htmlMessage: "Data rincian pagu APBDes yang dipilih akan dihapus permanen dari daftar anggaran.",
+    okText: "Ya, Hapus",
+    cancelText: "Batal"
+  });
+  if (!yakin) return;
+
   state.apbdes = state.apbdes.filter((a) => a.id !== selectedAPBId);
   selectedAPBId = null;
   setAPBFormEnabled(false);
-  persistState("Menghapus rincian APBDes & memperbarui server...");
+  persistState("Menghapus Item APBDes...", "Memperbarui data anggaran ke server...");
   refreshAllViews();
 }
 
@@ -1771,7 +2017,12 @@ function setSPPFormEnabled(enabled) {
 
 function startAddSPP() {
   if (state.apbdes.length === 0) {
-    alert("Data APBDes masih kosong! Silakan input anggaran pada menu Input Data -> Input APBDes terlebih dahulu.");
+    showSikasanDialog({
+      type: "warning",
+      headerTitle: "Pagu APBDes Kosong",
+      title: "Belum Ada Data Anggaran APBDes",
+      htmlMessage: "Silakan input Pagu Anggaran terlebih dahulu melalui menu <b>Input Data &rarr; Input APBDes</b> sebelum membuat SPP."
+    });
     return;
   }
   sppMode = "add";
@@ -1818,13 +2069,23 @@ function saveSPP() {
   const penerima = document.getElementById("spp-penerima").value.trim();
 
   if (!noSpp || !tglSpp || !apbdesId || jumlah <= 0) {
-    alert("Lengkapi Nomor SPP, Tanggal, Item Anggaran APBDes, dan Jumlah SPP (> 0)!");
+    showSikasanDialog({
+      type: "warning",
+      headerTitle: "Data SPP Belum Lengkap",
+      title: "Lengkapi Isian Formulir SPP",
+      htmlMessage: "Pastikan <b>Nomor SPP</b>, <b>Tanggal</b>, <b>Item Anggaran APBDes</b>, dan <b>Jumlah SPP (&gt; Rp 0)</b> sudah diisi."
+    });
     return;
   }
 
   const apbItem = state.apbdes.find((a) => a.id === apbdesId);
   if (!apbItem) {
-    alert("Item Anggaran APBDes tidak ditemukan!");
+    showSikasanDialog({
+      type: "warning",
+      headerTitle: "Rekening Tidak Ditemukan",
+      title: "Item Anggaran APBDes Tidak Valid",
+      htmlMessage: "Silakan pilih kembali item anggaran APBDes dari daftar yang tersedia."
+    });
     return;
   }
 
@@ -1832,14 +2093,24 @@ function saveSPP() {
   const usedOther = getUsedAmountForAPBDes(apbdesId, excludeId);
   const sisaTersedia = apbItem.pagu - usedOther;
 
-  // POPUP KOTAK PERINGATAN KETIKA ANGGARAN TIDAK CUKUP
+  // KOTAK DIALOG POPUP INTERAKTIF SAAT PAGU ANGGARAN TIDAK CUKUP
   if (jumlah > sisaTersedia) {
-    alert(
-      `PENOLAKAN OTOMATIS SIKASAN:\n\nJumlah SPP (${formatRupiah(jumlah)}) melebihi Sisa Pagu Anggaran APBDes (${formatRupiah(sisaTersedia)}) pada:\n` +
-      `• Kegiatan: ${apbItem.kodeKeg} ${apbItem.namaKeg}\n` +
-      `• Rekening: ${apbItem.kodeRek} (${apbItem.sumberDana})\n\n` +
-      `Silakan sesuaikan nominal SPP agar tidak melebihi sisa pagu.`
-    );
+    showSikasanDialog({
+      type: "warning",
+      headerTitle: "Penolakan Otomatis • Pagu Tidak Cukup",
+      title: "Sisa Pagu Anggaran Tidak Mencukupi!",
+      htmlMessage: `
+        Pengajuan SPP melebihi sisa pagu pada <b>${apbItem.kodeKeg} ${apbItem.namaKeg}</b> (Rek. <b>${apbItem.kodeRek}</b> • Sumber: <b>${apbItem.sumberDana}</b>).
+        <table class="dlg-detail-table">
+          <tr><td>Pagu Anggaran APBDes</td><td style="color:#1565c0;">${formatRupiah(apbItem.pagu)}</td></tr>
+          <tr><td>Sudah Digunakan (SPP Lain)</td><td style="color:#ef6c00;">${formatRupiah(usedOther)}</td></tr>
+          <tr><td>Sisa Pagu Tersedia</td><td style="color:#1b5e20;">${formatRupiah(sisaTersedia)}</td></tr>
+          <tr><td>Pengajuan SPP Ini</td><td style="color:#c62828;">${formatRupiah(jumlah)}</td></tr>
+          <tr style="background:#ffebee;"><td><b>Kekurangan Pagu</b></td><td style="color:#b71c1c;">${formatRupiah(jumlah - sisaTersedia)}</td></tr>
+        </table>
+      `,
+      okText: "Perbaiki Nominal SPP"
+    });
     return;
   }
 
@@ -1874,18 +2145,27 @@ function saveSPP() {
 
   sppMode = "view";
   setSPPFormEnabled(false);
-  persistState("Menyimpan data SPP & memperbarui sisa pagu ke server...");
+  persistState("Menyimpan Data SPP...", "Memotong sisa pagu APBDes & menyinkronkan ke server...");
   refreshAllViews();
   selectSPPRow(selectedSPPId);
 }
 
-function deleteSPP() {
+async function deleteSPP() {
   if (!selectedSPPId) return;
-  if (!confirm("Hapus SPP ini? Sisa pagu APBDes akan otomatis dikembalikan.")) return;
+  const yakin = await showSikasanDialog({
+    type: "confirm",
+    headerTitle: "Konfirmasi Hapus SPP",
+    title: "Hapus Dokumen SPP Ini?",
+    htmlMessage: "SPP terpilih akan dihapus dan <b>sisa pagu APBDes akan otomatis dikembalikan</b>.",
+    okText: "Ya, Hapus SPP",
+    cancelText: "Batal"
+  });
+  if (!yakin) return;
+
   state.spp = state.spp.filter((s) => s.id !== selectedSPPId);
   selectedSPPId = null;
   setSPPFormEnabled(false);
-  persistState("Menghapus SPP & mengembalikan sisa pagu ke server...");
+  persistState("Menghapus Dokumen SPP...", "Mengembalikan sisa pagu APBDes ke server...");
   refreshAllViews();
 }
 
@@ -2064,9 +2344,8 @@ function saveProfil() {
     sekdes: document.getElementById("prof-sekdes").value.trim(),
     kaur: document.getElementById("prof-kaur").value.trim()
   };
-  persistState("Menyimpan profil desa ke server...");
   closeModal("modal-profil");
-  alert("Profil Desa & Pejabat Penandatangan berhasil disimpan.");
+  persistState("Menyimpan Profil Desa...", "Memperbarui identitas desa & pejabat penandatangan...");
 }
 
 function renderUsersTable() {
@@ -2093,7 +2372,12 @@ function saveUserAccount() {
   const pass = document.getElementById("usr-pass").value;
 
   if (!username || !pass) {
-    alert("Isi Username dan Kata Sandi Baru!");
+    showSikasanDialog({
+      type: "warning",
+      headerTitle: "Data Akun Belum Lengkap",
+      title: "Username & Kata Sandi Wajib Diisi",
+      htmlMessage: "Masukkan <b>Username</b> dan <b>Kata Sandi Baru</b> sebelum menyimpan akun pengguna."
+    });
     return;
   }
 
@@ -2114,16 +2398,24 @@ function saveUserAccount() {
   document.getElementById("usr-name").value = "";
   document.getElementById("usr-title").value = "";
   document.getElementById("usr-pass").value = "";
-  persistState("Menyimpan akun pengguna ke server...");
   renderUsersTable();
-  alert(`Akun "${username}" berhasil disimpan!`);
+  persistState("Menyimpan Akun Pengguna...", `Menyimpan kredensial akun "${username}" ke server...`);
 }
 
-function deleteUserAccount(username) {
-  if (!confirm(`Hapus akun "${username}"?`)) return;
+async function deleteUserAccount(username) {
+  const yakin = await showSikasanDialog({
+    type: "confirm",
+    headerTitle: "Konfirmasi Hapus Akun",
+    title: `Hapus Akun "${username}"?`,
+    htmlMessage: "Akun yang dihapus tidak akan bisa digunakan lagi untuk masuk ke SIKASAN.",
+    okText: "Ya, Hapus Akun",
+    cancelText: "Batal"
+  });
+  if (!yakin) return;
+
   state.users = state.users.filter((u) => u.username !== username);
-  persistState("Memperbarui daftar akun ke server...");
   renderUsersTable();
+  persistState("Memperbarui Daftar Akun...", "Menyinkronkan perubahan akun ke server...");
 }
 
 // ==================== EXPORT, BACKUP & PRINT ====================
@@ -2144,14 +2436,23 @@ function importAllJSON(event) {
       const parsed = JSON.parse(e.target.result);
       if (parsed.apbdes && parsed.spp) {
         state = { ...state, ...parsed };
-        persistState("Memulihkan data backup ke server...");
+        persistState("Memulihkan Data Backup...", "Mengunggah data backup ke server SIKASAN...");
         refreshAllViews();
-        alert("Data backup SIKASAN berhasil dipulihkan!");
       } else {
-        alert("File JSON tidak sesuai struktur SIKASAN.");
+        showSikasanDialog({
+          type: "warning",
+          headerTitle: "File Backup Tidak Sesuai",
+          title: "Struktur JSON Tidak Dikenali",
+          htmlMessage: "Pilih file backup resmi hasil ekspor dari aplikasi SIKASAN."
+        });
       }
     } catch (err) {
-      alert("Gagal membaca file JSON.");
+      showSikasanDialog({
+        type: "warning",
+        headerTitle: "Gagal Membaca File",
+        title: "File JSON Rusak atau Tidak Valid",
+        htmlMessage: "Pastikan file yang dipilih berformat <code>.json</code> yang valid."
+      });
     }
   };
   reader.readAsText(file);
@@ -2159,7 +2460,12 @@ function importAllJSON(event) {
 
 function exportExcelLengkap() {
   if (typeof XLSX === "undefined") {
-    alert("Library Excel (SheetJS) sedang dimuat. Pastikan koneksi internet aktif lalu coba kembali.");
+    showSikasanDialog({
+      type: "warning",
+      headerTitle: "Modul Excel Belum Siap",
+      title: "Library SheetJS Belum Termuat",
+      htmlMessage: "Pastikan koneksi internet aktif agar library ekspor Excel dapat dimuat, lalu coba kembali."
+    });
     return;
   }
   const wb = XLSX.utils.book_new();
