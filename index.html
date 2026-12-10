@@ -3,404 +3,950 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SILADES - Sistem Tatakelola Keuangan Desa Air Nyatoh</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <!-- Firebase Compat SDK untuk koneksi langsung tanpa build step -->
+  <title>SIKASAN - Sistem Keuangan Desa Air Nyatoh</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232e7d32'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='32' font-weight='bold' fill='%23ffd54f' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
+  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- SheetJS for Excel Export/Import -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
+    :root {
+      --win-bg: #ece9d8;
+      --win-panel: #f5f4ee;
+      --win-border: #8e9b90;
+      --win-border-dark: #4f5d52;
+      --siskeudes-green-top: #7ec850;
+      --siskeudes-green-mid: #43a047;
+      --siskeudes-green-dark: #1b5e20;
+      --maroon-accent: #5b1525;
+      --gold-accent: #c99a3b;
+      --text-main: #1d241e;
+      --text-muted: #546357;
+      --row-selected: #b9d8f5;
+      --row-hover: #e7f2fc;
+    }
+
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body {
-      background: linear-gradient(180deg, #dce9f5 0%, #eef5fb 45%, #d6ead7 100%);
-      min-height: 100vh;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      color: #1e293b;
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #cfd8dc; color: var(--text-main); font-size: 12px; }
+
+    /* ================= LOGIN SCREEN (NO PASSWORD HINTS) ================= */
+    #login-screen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(160deg, #1b4332 0%, #2d6a4f 45%, #5b1525 100%);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-    /* Gaya Ribbon Siskeudes Classic */
-    .siskeudes-topbar {
-      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
-      border-bottom: 1px solid #94a3b8;
+    .login-card {
+      width: 400px; max-width: 100%; background: #f8f9fa; border: 2px solid #c99a3b;
+      border-radius: 6px; box-shadow: 0 18px 45px rgba(0,0,0,0.45); overflow: hidden;
     }
-    .siskeudes-menubar {
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      border-bottom: 1px solid #cbd5e1;
+    .login-header {
+      background: linear-gradient(180deg, #5b1525 0%, #3e0d18 100%);
+      color: #fff; padding: 18px 20px; text-align: center; border-bottom: 3px solid #c99a3b;
     }
+    .login-header .badge-pemkab {
+      display: inline-block; background: rgba(201,154,59,0.22); border: 1px solid #c99a3b;
+      color: #ffe082; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+      letter-spacing: 0.6px; margin-bottom: 6px;
+    }
+    .login-header h1 { margin: 0; font-size: 24px; letter-spacing: 2px; color: #ffd54f; text-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+    .login-header p { margin: 4px 0 0; font-size: 11.5px; color: #f1e6d2; }
+    .login-body { padding: 20px 22px 22px; background: #ece9d8; }
+    .login-group { margin-bottom: 13px; }
+    .login-group label { display: block; font-weight: 700; margin-bottom: 4px; color: #2b352d; font-size: 11.5px; }
+    .login-group input, .login-group select {
+      width: 100%; padding: 8px 10px; border: 1px solid #7f9db9; border-radius: 3px;
+      background: #fff; font-size: 12.5px; outline: none;
+    }
+    .login-group input:focus, .login-group select:focus { border-color: #2e7d32; box-shadow: 0 0 0 2px rgba(46,125,50,0.2); }
+    .btn-login {
+      width: 100%; padding: 9px; background: linear-gradient(180deg, #43a047 0%, #1b5e20 100%);
+      color: #fff; font-weight: 700; font-size: 13px; border: 1px solid #124116; border-radius: 3px;
+      cursor: pointer; letter-spacing: 0.5px; margin-top: 4px;
+    }
+    .btn-login:hover { background: linear-gradient(180deg, #4caf50 0%, #2e7d32 100%); }
+    .login-error {
+      display: none; margin-top: 10px; padding: 7px 10px; background: #ffebee;
+      border: 1px solid #ef9a9a; color: #b71c1c; border-radius: 3px; font-size: 11.5px; font-weight: 600; text-align: center;
+    }
+    .login-footer {
+      background: #dfe3dc; padding: 8px 14px; text-align: center; font-size: 10.5px; color: #546357;
+      border-top: 1px solid #b5beb7;
+    }
+
+    /* ================= DESKTOP SHELL (SISKEUDES CLASSIC) ================= */
+    #app-shell { display: none; flex-direction: column; height: 100vh; width: 100vw; }
+
+    /* Top Window Title Bar */
+    .win-titlebar {
+      background: linear-gradient(180deg, #2d3e32 0%, #1b281f 100%);
+      color: #fff; height: 28px; padding: 0 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 600; border-bottom: 1px solid #0e1611;
+    }
+    .win-titlebar-left { display: flex; align-items: center; gap: 8px; }
+    .win-title-icon {
+      width: 16px; height: 16px; border-radius: 3px; background: #43a047; color: #ffd54f;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px;
+    }
+
+    /* Sub-header Toolbar */
+    .app-subbar {
+      background: linear-gradient(180deg, #f8f9f6 0%, #e4e8df 100%);
+      border-bottom: 1px solid #b8c2b9; padding: 4px 10px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    }
+    .subbar-left { display: flex; align-items: center; gap: 8px; }
+    .app-brand-pill {
+      font-weight: 700; color: #1b5e20; font-size: 12.5px; display: flex; align-items: center; gap: 6px;
+    }
+    .theme-badge {
+      background: #fff3e0; border: 1px solid #ffb74d; color: #8d4900;
+      padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600;
+    }
+    .subbar-right { display: flex; align-items: center; gap: 6px; }
+    .status-pill {
+      padding: 2px 9px; border-radius: 3px; font-size: 11px; font-weight: 700; cursor: pointer;
+      border: 1px solid #81c784; background: #e8f5e9; color: #1b5e20;
+    }
+    .status-pill.offline { border-color: #ef9a9a; background: #ffebee; color: #b71c1c; }
+    .tool-chip {
+      padding: 2px 8px; border: 1px solid #9aa89c; background: #fff; border-radius: 3px;
+      font-size: 11px; font-weight: 600; cursor: pointer; color: #263228;
+    }
+    .tool-chip:hover { background: #e8f5e9; border-color: #43a047; }
+
+    /* Menu Bar */
+    .menubar {
+      background: #ece9d8; border-bottom: 1px solid #9fa89f;
+      display: flex; align-items: center; padding: 2px 6px; gap: 2px; position: relative; z-index: 500;
+    }
+    .menu-item { position: relative; }
     .menu-btn {
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #1e293b;
-      border-right: 1px solid #e2e8f0;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: background 0.15s;
-      white-space: nowrap;
+      background: transparent; border: 1px solid transparent; padding: 4px 10px;
+      font-size: 12px; font-weight: 600; color: #1e261f; cursor: pointer; border-radius: 3px;
+      display: flex; align-items: center; gap: 5px;
     }
-    .menu-btn:hover, .menu-btn.active {
-      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
-      color: #0369a1;
-      font-weight: 600;
+    .menu-btn:hover, .menu-item.open .menu-btn {
+      background: #d5e8d4; border-color: #6aa86e; color: #124116;
     }
-    .dropdown-panel {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      min-width: 310px;
-      background: #ffffff;
-      border: 1px solid #94a3b8;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
-      border-radius: 0 0 6px 6px;
-      z-index: 100;
-      padding: 6px 0;
+    .dropdown-menu {
+      display: none; position: absolute; top: 100%; left: 0; min-width: 255px;
+      background: #f9f9f6; border: 1px solid #6c7a6e; box-shadow: 3px 4px 12px rgba(0,0,0,0.22);
+      padding: 3px 0; z-index: 1000;
     }
-    .dropdown-header {
-      padding: 6px 14px 3px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #475569;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
-      margin-top: 4px;
-    }
-    .dropdown-header:first-child { border-top: none; margin-top: 0; }
+    .menu-item.open .dropdown-menu { display: block; }
     .dropdown-item {
-      padding: 6px 14px;
-      font-size: 12.5px;
-      color: #1e293b;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
+      padding: 6px 14px; font-size: 12px; color: #1e261f; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .dropdown-item:hover {
-      background: #e0f2fe;
-      color: #0c4a6e;
+    .dropdown-item:hover { background: #2e7d32; color: #fff; }
+    .dropdown-sep { height: 1px; background: #d4dad4; margin: 3px 6px; }
+
+    /* Running Motto Banner */
+    .motto-bar {
+      background: linear-gradient(180deg, #ffffff 0%, #eef3ed 100%);
+      border-bottom: 1px solid #b5c0b6; text-align: center; padding: 3px 8px;
+      font-weight: 700; color: #2c4a32; font-size: 11.5px; letter-spacing: 0.3px;
     }
-    .step-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      background: #64748b;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      flex-shrink: 0;
+
+    /* ================= DESKTOP WALLPAPER (OIL PALM SISKEUDES STYLE) ================= */
+    .desktop-canvas {
+      flex: 1; position: relative; overflow: hidden;
+      background: linear-gradient(180deg, #dce6eb 0%, #e9f0f2 52%, #a8c686 52.5%, #7ca655 100%);
+      display: flex; flex-direction: column; justify-content: space-between;
     }
-    .header-banner {
-      background: linear-gradient(90deg, #5b1525 0%, #831d33 35%, #c99a3b 65%, #3f7d20 100%);
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
-      border-bottom: 2px solid #cbd5e1;
+    .wallpaper-header {
+      position: relative; z-index: 2; padding: 14px 24px;
+      display: flex; align-items: flex-start; justify-content: space-between;
     }
-    .classic-card {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    .pemkab-crest {
+      width: 58px; height: 64px; background: #fff; border: 2px solid #1b5e20; border-radius: 6px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15); padding: 4px; text-align: center;
     }
-    .classic-table th {
-      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
-      border: 1px solid #cbd5e1;
-      padding: 7px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #1e293b;
-      text-align: left;
+    .pemkab-crest span { font-size: 8px; font-weight: 800; color: #1b5e20; line-height: 1.1; }
+    .pemkab-title-box { text-align: right; }
+    .pemkab-title-box h2 {
+      margin: 0; font-size: 16px; font-weight: 800; color: #1c2833; letter-spacing: 0.6px;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.8);
     }
-    .classic-table td {
-      border: 1px solid #e2e8f0;
-      padding: 6px 9px;
-      font-size: 12.5px;
+    .pemkab-title-box p { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: #37474f; }
+    .pemkab-title-box small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: #5b1525; }
+
+    .wallpaper-center {
+      position: relative; z-index: 2; text-align: center; margin-top: -20px; pointer-events: none;
     }
-    .classic-table tr:nth-child(even) td { background-color: #f8fafc; }
-    .classic-table tr:hover td { background-color: #f0f9ff; }
-    .siskeudes-statusbar {
-      background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
-      border-top: 1px solid #94a3b8;
-      font-size: 11.5px;
-      color: #1e293b;
+    .wallpaper-center h1 {
+      margin: 0; font-size: 46px; font-weight: 900; letter-spacing: 3px; color: #1b6e23;
+      text-shadow: 2px 2px 0 #ffffff, -1px -1px 0 #ffffff, 0 4px 10px rgba(0,0,0,0.15);
     }
+    .wallpaper-center p {
+      margin: 2px 0 0; font-size: 19px; font-weight: 800; letter-spacing: 1.5px; color: #1e5622;
+      text-shadow: 1px 1px 0 #ffffff;
+    }
+    .wallpaper-center .sub-desa {
+      display: inline-block; margin-top: 8px; background: rgba(91, 21, 37, 0.9); color: #ffd54f;
+      padding: 4px 14px; border-radius: 14px; font-size: 12px; font-weight: 700; border: 1px solid #c99a3b;
+    }
+
+    .palm-horizon {
+      width: 100%; height: 210px; position: relative; z-index: 1; pointer-events: none;
+      background-repeat: repeat-x; background-position: bottom center;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='210' viewBox='0 0 320 210'%3E%3Cg opacity='0.35'%3E%3Crect x='45' y='110' width='8' height='80' fill='%234e342e'/%3E%3Cpath d='M49 112 Q20 90 5 108 Q25 102 49 112 Z' fill='%232e7d32'/%3E%3Cpath d='M49 112 Q78 90 93 108 Q73 102 49 112 Z' fill='%232e7d32'/%3E%3Cpath d='M49 112 Q25 75 12 85 Q32 88 49 112 Z' fill='%23388e3c'/%3E%3Cpath d='M49 112 Q73 75 86 85 Q66 88 49 112 Z' fill='%23388e3c'/%3E%3Crect x='205' y='115' width='8' height='75' fill='%234e342e'/%3E%3Cpath d='M209 117 Q180 95 165 113 Q185 107 209 117 Z' fill='%232e7d32'/%3E%3Cpath d='M209 117 Q238 95 253 113 Q233 107 209 117 Z' fill='%232e7d32'/%3E%3C/g%3E%3Cg%3E%3Crect x='122' y='88' width='12' height='122' fill='%235d4037'/%3E%3Ccircle cx='123' cy='92' r='6' fill='%23e65100'/%3E%3Ccircle cx='133' cy='92' r='6' fill='%23ef6c00'/%3E%3Cpath d='M128 88 Q80 55 52 82 Q88 74 128 88 Z' fill='%231b5e20'/%3E%3Cpath d='M128 88 Q176 55 204 82 Q168 74 128 88 Z' fill='%231b5e20'/%3E%3Cpath d='M128 88 Q85 35 60 52 Q95 56 128 88 Z' fill='%232e7d32'/%3E%3Cpath d='M128 88 Q171 35 196 52 Q161 56 128 88 Z' fill='%232e7d32'/%3E%3Cpath d='M128 88 Q105 22 88 28 Q112 45 128 88 Z' fill='%2343a047'/%3E%3Cpath d='M128 88 Q151 22 168 28 Q144 45 128 88 Z' fill='%2343a047'/%3E%3Cpath d='M128 88 Q90 85 72 112 Q102 96 128 88 Z' fill='%2333691e'/%3E%3Cpath d='M128 88 Q166 85 184 112 Q154 96 128 88 Z' fill='%2333691e'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* ================= INTERNAL SISKEUDES WINDOW ================= */
+    .siskeudes-window {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      width: 95%; max-width: 1180px; height: calc(100% - 28px);
+      background: var(--win-bg); border: 2px solid #5c6b5e; border-radius: 5px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+      display: none; flex-direction: column; z-index: 100; overflow: hidden;
+    }
+    .siskeudes-window.active { display: flex; }
+
+    .win-header {
+      background: linear-gradient(180deg, #f3f5f2 0%, #dce2da 100%);
+      border-bottom: 1px solid #9aa69b; padding: 5px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 700; color: #2b3a2e; font-size: 12px;
+    }
+    .win-close-x {
+      background: #d32f2f; color: #fff; border: 1px solid #9a0007; border-radius: 3px;
+      width: 22px; height: 20px; font-weight: 700; cursor: pointer; line-height: 1;
+    }
+    .win-close-x:hover { background: #b71c1c; }
+
+    .win-green-banner {
+      background: linear-gradient(180deg, var(--siskeudes-green-top) 0%, var(--siskeudes-green-mid) 55%, var(--siskeudes-green-dark) 100%);
+      color: #fff; text-align: center; padding: 7px 12px;
+      font-size: 14px; font-weight: 800; letter-spacing: 0.8px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45); border-bottom: 1px solid #144718;
+    }
+    .win-subtitle {
+      background: #f5f4ee; text-align: center; padding: 4px 10px;
+      font-size: 12px; font-weight: 800; color: #7f1d1d; border-bottom: 1px solid #c5ccc5;
+      letter-spacing: 0.4px;
+    }
+
+    .win-body {
+      flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+
+    /* Search & Summary Strip */
+    .filter-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .filter-strip input, .filter-strip select {
+      padding: 5px 8px; border: 1px solid #8a998c; border-radius: 3px; background: #fff; font-size: 12px;
+    }
+    .filter-strip input { flex: 1; min-width: 230px; }
+    .summary-counter {
+      background: #fff; border: 1px solid #8a998c; padding: 4px 10px; border-radius: 3px;
+      font-weight: 800; color: #1b5e20; font-size: 12px;
+    }
+
+    /* Classic Data Grid */
+    .grid-wrapper {
+      flex: 1; min-height: 180px; max-height: 290px; overflow: auto;
+      background: #fff; border: 1px solid #7f9db9;
+    }
+    .grid-wrapper.tall { max-height: none; }
+    table.sis-table {
+      width: 100%; border-collapse: collapse; font-size: 11.5px;
+    }
+    table.sis-table thead th {
+      position: sticky; top: 0; z-index: 5;
+      background: linear-gradient(180deg, #f5f6f4 0%, #dcdad5 100%);
+      border-right: 1px solid #b5b8b1; border-bottom: 1px solid #8c9189;
+      padding: 6px 8px; text-align: left; font-weight: 700; color: #1f2620; white-space: nowrap;
+    }
+    table.sis-table tbody td {
+      padding: 5px 8px; border-right: 1px solid #e2e5e1; border-bottom: 1px solid #e2e5e1;
+      vertical-align: middle;
+    }
+    table.sis-table tbody tr { cursor: pointer; }
+    table.sis-table tbody tr:hover { background: var(--row-hover); }
+    table.sis-table tbody tr.selected { background: var(--row-selected); font-weight: 600; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .center { text-align: center; }
+
+    /* Sumber Dana Badges */
+    .sd-badge {
+      display: inline-block; padding: 1px 6px; border-radius: 3px; font-weight: 800; font-size: 10.5px;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+    .sd-DDS { background: #e8f5e9; color: #1b5e20; }
+    .sd-ADD { background: #e3f2fd; color: #0d47a1; }
+    .sd-PBH { background: #fff3e0; color: #e65100; }
+    .sd-PADes { background: #f3e5f5; color: #6a1b9a; }
+    .sd-PBP { background: #e0f7fa; color: #006064; }
+    .sd-PBK { background: #fce4ec; color: #880e4f; }
+    .sd-DLL { background: #eceff1; color: #37474f; }
+
+    /* Detail Form Box (Bottom half like Siskeudes) */
+    .detail-box {
+      background: #f5f4ee; border: 1px solid #b5bdb6; padding: 9px 11px; border-radius: 3px;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 7px 10px; align-items: center;
+    }
+    .col-2 { grid-column: span 2; }
+    .col-3 { grid-column: span 3; }
+    .col-4 { grid-column: span 4; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-9 { grid-column: span 9; }
+    .col-10 { grid-column: span 10; }
+    .col-12 { grid-column: span 12; }
+
+    .f-label { font-weight: 700; color: #2b352d; font-size: 11.5px; }
+    .f-input, .f-select, .f-textarea {
+      width: 100%; padding: 4px 7px; border: 1px solid #7f9db9; border-radius: 2px;
+      background: #fff; font-size: 12px; color: #111;
+    }
+    .f-input:read-only, .f-select:disabled, .f-textarea:read-only {
+      background: #eef1ed; color: #334036;
+    }
+    .f-input:focus, .f-select:focus, .f-textarea:focus {
+      border-color: #2e7d32; background: #fffff5; outline: none;
+    }
+
+    /* Real-time Budget Integration Panel inside SPP */
+    .budget-monitor-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f8e9 100%);
+      border: 1px solid #66bb6a; border-left: 4px solid #2e7d32;
+      border-radius: 4px; padding: 8px 10px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .budget-monitor-card.over-budget {
+      background: linear-gradient(180deg, #fff5f5 0%, #ffebee 100%);
+      border-color: #ef5350; border-left-color: #c62828;
+    }
+    .bm-item {
+      background: rgba(255,255,255,0.85); border: 1px solid #d5e0d6; border-radius: 3px; padding: 5px 8px;
+    }
+    .bm-item small { display: block; font-size: 10px; font-weight: 700; color: #546357; text-transform: uppercase; }
+    .bm-item strong { display: block; font-size: 13px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .bm-pagu { color: #1565c0; }
+    .bm-used { color: #ef6c00; }
+    .bm-avail { color: #2e7d32; }
+    .bm-after { color: #1b5e20; }
+    .bm-after.danger { color: #c62828; }
+
+    /* Classic Bottom Action Bar */
+    .win-actionbar {
+      background: #dcd9c8; border-top: 1px solid #9fa89f; padding: 6px 12px;
+      display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    }
+    .btn-sis {
+      padding: 5px 14px; border: 1px solid #6c7a6e; border-radius: 3px;
+      background: linear-gradient(180deg, #ffffff 0%, #e1e4dc 100%);
+      font-weight: 700; font-size: 11.5px; color: #1e261f; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; min-width: 84px; justify-content: center;
+    }
+    .btn-sis:hover:not(:disabled) { background: linear-gradient(180deg, #f0f9f0 0%, #cde6ce 100%); border-color: #2e7d32; }
+    .btn-sis:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-sis.primary { background: linear-gradient(180deg, #43a047 0%, #2e7d32 100%); color: #fff; border-color: #1b5e20; }
+    .btn-sis.primary:hover:not(:disabled) { background: linear-gradient(180deg, #4caf50 0%, #388e3c 100%); }
+    .btn-sis.danger { background: linear-gradient(180deg, #e53935 0%, #c62828 100%); color: #fff; border-color: #8e0000; }
+
+    /* Bottom Status Bar */
+    .status-footer {
+      background: #424242; color: #f5f5f5; height: 24px; padding: 0 12px;
+      display: grid; grid-template-columns: 1.4fr 1fr 1.2fr 1.2fr; align-items: center;
+      font-size: 11px; border-top: 1px solid #212121;
+    }
+    .status-footer div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; border-right: 1px solid #616161; }
+    .status-footer div:last-child { border-right: none; text-align: right; }
+
+    /* Cards / KPI strip */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .kpi-card {
+      background: #fff; border: 1px solid #b5bdb6; border-radius: 3px; padding: 7px 10px;
+      border-top: 3px solid #2e7d32;
+    }
+    .kpi-card small { font-size: 10.5px; font-weight: 700; color: #546357; display: block; }
+    .kpi-card strong { font-size: 14px; color: #1b5e20; display: block; margin-top: 2px; }
+
+    /* Progress bar */
+    .prog-wrap { width: 100%; background: #e0e0e0; height: 12px; border-radius: 2px; overflow: hidden; position: relative; }
+    .prog-fill { height: 100%; background: #43a047; transition: width 0.25s; }
+    .prog-fill.warn { background: #fb8c00; }
+    .prog-fill.full { background: #1565c0; }
+    .prog-text { position: absolute; inset: 0; font-size: 9.5px; font-weight: 800; text-align: center; line-height: 12px; color: #111; }
+
+    /* Modal Dialog for Settings / Users / Print Preview */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ece9d8; border: 2px solid #4f5d52; border-radius: 5px;
+      width: 650px; max-width: 100%; max-height: 90vh; display: flex; flex-direction: column;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.45); overflow: hidden;
+    }
+
+    @media (max-width: 820px) {
+      .budget-monitor-card, .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .col-2, .col-3, .col-4, .col-5, .col-6, .col-8, .col-9, .col-10 { grid-column: span 12; }
+      .status-footer { grid-template-columns: 1fr 1fr; height: auto; padding: 4px; }
+    }
+
     @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; }
-      .classic-card { border: none !important; box-shadow: none !important; }
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: fixed; inset: 0; background: #fff; padding: 20px; z-index: 99999; }
     }
   </style>
 </head>
 <body>
 
-  <!-- TOP TITLE BAR -->
-  <div class="siskeudes-topbar px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 no-print">
-    <div class="flex items-center gap-2.5">
-      <div class="w-7 h-7 rounded bg-[#5b1525] text-[#f5d076] font-bold flex items-center justify-center text-xs border border-[#c99a3b] shadow-sm">
-        AN
-      </div>
-      <span class="font-semibold text-xs sm:text-sm text-slate-800">
-        .:: Aplikasi Sistem Tatakelola Keuangan Desa - SILADES (Pemerintah Desa Air Nyatoh)
-      </span>
-      <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs bg-rose-50 text-rose-900 border border-rose-200 font-medium">
-        🎨 Tampilan: Siskeudes Classic
-      </span>
+<!-- ==================== 1. LOGIN SCREEN (AMAN TANPA BOCORAN PASSWORD) ==================== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="badge-pemkab">PEMERINTAH KABUPATEN BANGKA BARAT</div>
+      <h1>SIKASAN</h1>
+      <p>Sistem Keuangan Desa Air Nyatoh • Kec. Simpang Teritip</p>
     </div>
-
-    <div class="flex items-center gap-2">
-      <button onclick="openModal('modalCloud')" id="syncBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1.5 cursor-pointer hover:bg-emerald-200" title="Klik untuk atur koneksi Firebase & Drive">
-        <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
-        <span id="syncText">Sinkron • Lokal (Siap Cloud)</span>
-      </button>
-      <span class="text-xs font-mono text-slate-500 hidden sm:inline">v4.0.2026</span>
-    </div>
-  </div>
-
-  <!-- RIBBON MENU BAR -->
-  <div class="siskeudes-menubar px-2 flex flex-wrap items-center justify-between relative no-print" id="ribbonBar">
-    <div class="flex flex-wrap items-center">
-      <!-- MENU FILE -->
-      <div class="relative">
-        <button class="menu-btn" onclick="toggleDropdown('ddFile')">
-          <span>📁</span> File
-        </button>
-        <div id="ddFile" class="dropdown-panel hidden">
-          <div class="dropdown-header">Akses Pengguna & Keamanan</div>
-          <div class="dropdown-item" onclick="openModal('modalLogin')">🔐 Login Perangkat / Ganti Role</div>
-          <div class="dropdown-item" onclick="logoutRole()">👁️ Mode Pengunjung (Hanya Baca)</div>
-          <div class="dropdown-header">Integrasi Cloud & Tahun Anggaran</div>
-          <div class="dropdown-item" onclick="openModal('modalCloud')">☁️ Konfigurasi Firebase & Google Drive</div>
-          <div class="dropdown-item" onclick="openModal('modalTahun')">📅 Ganti Tahun Anggaran (<span id="menuTaLabel">2026</span>)</div>
-          <div class="dropdown-header">Utilitas</div>
-          <div class="dropdown-item" onclick="seedDemoData()">✨ Isi Contoh Data Simulasi Desa Air Nyatoh</div>
-          <div class="dropdown-item text-red-700" onclick="resetCurrentYearData()">🗑️ Reset Data Tahun Aktif</div>
-        </div>
-      </div>
-
-      <!-- MENU INPUT DATA (TAHAP 1 - 3) -->
-      <div class="relative">
-        <button class="menu-btn" onclick="toggleDropdown('ddInput')">
-          <span>🗂️</span> Input Data
-        </button>
-        <div id="ddInput" class="dropdown-panel hidden" style="min-width: 340px;">
-          <div class="px-3 py-1 text-[11px] text-slate-400 italic border-b border-slate-100">Urut sesuai alur perencanaan & penatausahaan</div>
-          <div class="dropdown-header">Tahap 1 · Persiapan Data Dasar & Perencanaan</div>
-          <div class="dropdown-item" onclick="navigate('data-umum')"><span class="step-badge">1</span> 🏛️ Data Umum & Pejabat Desa</div>
-          <div class="dropdown-item" onclick="navigate('sumber-dana')"><span class="step-badge">2</span> 💧 Sumber Dana APBDes</div>
-          <div class="dropdown-item" onclick="navigate('durk-rkk')"><span class="step-badge">3</span> 📋 DURK & RKK (Per Sumber Dana)</div>
-          <div class="dropdown-item" onclick="navigate('pagu-apbdes')"><span class="step-badge">4</span> 💰 Pagu APBDes (175 Kegiatan & 119 Objek)</div>
-
-          <div class="dropdown-header">Tahap 2 · Dana Masuk & Pembuatan SPP</div>
-          <div class="dropdown-item" onclick="navigate('penerimaan-kas')"><span class="step-badge">5</span> 💵 Penerimaan Kas / Transfer Masuk</div>
-          <div class="dropdown-item" onclick="navigate('spp')"><span class="step-badge">6</span> 📝 Form SPP / Pengajuan Pengeluaran</div>
-          <div class="dropdown-item" onclick="navigate('verifikasi-sekdes')"><span class="step-badge">7</span> 📨 Verifikasi Sekdes & Surat Rekomendasi</div>
-
-          <div class="dropdown-header">Tahap 3 · Pencairan, Pajak & Bank</div>
-          <div class="dropdown-item" onclick="navigate('pembayaran-spp')"><span class="step-badge">8</span> 💳 Pencairan / Pembayaran SPP & Pajak</div>
-          <div class="dropdown-item" onclick="navigate('transaksi-bank')"><span class="step-badge">9</span> 🏦 Transaksi Bank & Setoran Pajak</div>
-        </div>
-      </div>
-
-      <!-- MENU BUKU KAS -->
-      <div class="relative">
-        <button class="menu-btn" onclick="navigate('buku-kas')">
-          <span>📒</span> Buku Kas
-        </button>
-      </div>
-
-      <!-- MENU SPJ -->
-      <div class="relative">
-        <button class="menu-btn" onclick="navigate('spj')">
-          <span>🧾</span> SPJ
-        </button>
-      </div>
-
-      <!-- MENU LAPORAN -->
-      <div class="relative">
-        <button class="menu-btn" onclick="toggleDropdown('ddLaporan')">
-          <span>📊</span> Laporan
-        </button>
-        <div id="ddLaporan" class="dropdown-panel hidden" style="min-width: 310px;">
-          <div class="dropdown-header">Laporan Realisasi Anggaran</div>
-          <div class="dropdown-item" onclick="navigate('lap-kegiatan')">📌 Laporan Realisasi Per Kegiatan</div>
-          <div class="dropdown-item" onclick="navigate('lap-sumber')">💧 Laporan Realisasi Per Sumber Dana</div>
-          <div class="dropdown-item" onclick="navigate('lap-bidang')">🏛️ Laporan Realisasi Per Bidang (5 Bidang)</div>
-          <div class="dropdown-header">Laporan Perencanaan & Usulan</div>
-          <div class="dropdown-item" onclick="navigate('lap-durk')">📑 Laporan DURK Per Sumber Dana</div>
-          <div class="dropdown-item" onclick="navigate('lap-rkk')">🗓️ Matriks RKK (Rencana Kerja Kegiatan)</div>
-        </div>
-      </div>
-
-      <!-- MENU DOKUMEN DRIVE -->
-      <div class="relative">
-        <button class="menu-btn" onclick="navigate('dokumen')">
-          <span>📂</span> Dokumen
-        </button>
-      </div>
-
-      <!-- MENU IMPOR/EKSPOR & CETAK -->
-      <div class="relative">
-        <button class="menu-btn" onclick="navigate('impor-ekspor')">
-          <span>💾</span> Impor/Ekspor & Cetak
-        </button>
-      </div>
-    </div>
-
-    <!-- TOMBOL KANAN -->
-    <div class="flex items-center gap-1.5 py-1 pr-1">
-      <button onclick="navigate('dashboard')" class="px-2.5 py-1 text-xs font-semibold rounded bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100">
-        🏠 Dashboard
-      </button>
-      <button onclick="toggleFullscreen()" class="px-2.5 py-1 text-xs font-medium rounded bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">
-        ⛶ Fullscreen
-      </button>
-    </div>
-  </div>
-
-  <!-- SUB-MOTTO BAR -->
-  <div class="bg-white/80 border-b border-slate-300 py-1 px-4 text-center text-xs font-medium text-slate-700 no-print">
-    Mewujudkan Tatakelola Keuangan Pemerintah Desa Air Nyatoh yang Akuntabel, Transparan, dan Tertib Administrasi
-  </div>
-
-  <!-- MAIN CONTENT WORKSPACE -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 pb-16">
-    <div class="classic-card overflow-hidden">
-      <!-- INSTITUTIONAL BANNER HEADER -->
-      <div class="header-banner px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 id="headerDesaName" class="text-base sm:text-lg font-extrabold tracking-wide uppercase">
-            PEMERINTAH DESA AIR NYATOH
-          </h1>
-          <p id="headerSubInfo" class="text-[11px] text-amber-100">
-            Kecamatan Simpang Teritip, Kabupaten Bangka Barat • Tahun Anggaran 2026
-          </p>
-        </div>
-        <div class="flex items-center gap-2 no-print">
-          <span id="activeModuleBadge" class="px-3 py-1 rounded bg-black/30 border border-white/30 text-xs font-semibold">
-            Dashboard & Monitoring
-          </span>
-          <button onclick="renderCurrentView()" class="px-2.5 py-1 rounded bg-white text-slate-800 text-xs font-semibold shadow-sm hover:bg-slate-100">
-            🔄 Muat Ulang
-          </button>
-        </div>
-      </div>
-
-      <!-- DYNAMIC VIEW CONTAINER -->
-      <div id="appContent" class="p-4 sm:p-5 bg-white min-h-[540px]"></div>
-    </div>
-  </main>
-
-  <!-- FLOATING TA SWITCHER BADGE -->
-  <div class="fixed bottom-9 right-4 z-40 no-print">
-    <div class="bg-[#1e293b] text-white px-3 py-1.5 rounded-full shadow-lg border border-slate-600 flex items-center gap-2 text-xs font-bold">
-      <span>📅 TA <span id="floatingTa">2026</span></span>
-      <button onclick="openModal('modalTahun')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 px-2 py-0.5 rounded-full text-[11px] font-extrabold">
-        Ganti
-      </button>
-    </div>
-  </div>
-
-  <!-- BOTTOM STATUS BAR -->
-  <footer class="siskeudes-statusbar fixed bottom-0 left-0 right-0 px-3 py-1 flex flex-wrap items-center justify-between gap-2 z-30 no-print">
-    <div>Copyright ©2026 SILADES - Pemerintah Desa Air Nyatoh (Kec. Simpang Teritip)</div>
-    <div id="liveClock" class="font-medium">Memuat waktu...</div>
-    <div id="statusRole" class="font-semibold text-slate-800">Login : Mode PENGUNJUNG (Hanya Baca), Tahun 2026</div>
-    <div id="statusDb" class="font-semibold text-emerald-800">Database: LocalStorage (Siap Sinkron Firebase)</div>
-  </footer>
-
-  <!-- MODAL: LOGIN ROLE -->
-  <div id="modalLogin" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-lg border border-slate-300 max-w-md w-full p-5 shadow-2xl">
-      <div class="flex justify-between items-center border-b pb-2 mb-4">
-        <h3 class="font-bold text-slate-800">🔐 Login Hak Akses Perangkat Desa</h3>
-        <button onclick="closeModal('modalLogin')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
-      </div>
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block font-semibold mb-1">Pilih Jabatan / Role</label>
-          <select id="loginRoleSelect" class="w-full border border-slate-300 rounded px-3 py-2">
-            <option value="KAUR_KEUANGAN">Kaur Keuangan / Bendahara (Akses Penuh)</option>
-            <option value="SEKDES">Sekretaris Desa / Verifikator SPP & SPJ</option>
-            <option value="KADES">Kepala Desa (Monitoring & Approval)</option>
-            <option value="PKA">Pelaksana Kegiatan / PKA (DURK, RKK & SPP)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">Masukkan PIN Akses</label>
-          <input type="password" id="loginPinInput" placeholder="Default: 1111 / 2222 / 3333 / 4444" class="w-full border border-slate-300 rounded px-3 py-2" />
-          <p class="text-[11px] text-slate-500 mt-1">PIN Default: Kaur Keuangan (<b>1111</b>), Sekdes (<b>2222</b>), Kades (<b>3333</b>), PKA (<b>4444</b>).</p>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button onclick="closeModal('modalLogin')" class="px-3 py-1.5 rounded border text-slate-600">Batal</button>
-          <button onclick="submitLogin()" class="px-4 py-1.5 rounded bg-[#5b1525] text-white font-semibold hover:bg-[#3e0d18]">Masuk Sistem</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: GANTI TAHUN ANGGARAN -->
-  <div id="modalTahun" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-lg border border-slate-300 max-w-sm w-full p-5 shadow-2xl">
-      <div class="flex justify-between items-center border-b pb-2 mb-4">
-        <h3 class="font-bold text-slate-800">📅 Pilih Tahun Anggaran (TA)</h3>
-        <button onclick="closeModal('modalTahun')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
-      </div>
-      <div class="space-y-3 text-sm">
-        <select id="selectTahunAnggaran" class="w-full border border-slate-300 rounded px-3 py-2 font-bold">
-          <option value="2025">Tahun Anggaran 2025</option>
+    <form class="login-body" onsubmit="handleLogin(event)">
+      <div class="login-group">
+        <label for="login-ta">Tahun Anggaran</label>
+        <select id="login-ta">
           <option value="2026" selected>Tahun Anggaran 2026</option>
+          <option value="2025">Tahun Anggaran 2025</option>
           <option value="2027">Tahun Anggaran 2027</option>
         </select>
-        <div class="flex justify-end gap-2 pt-2">
-          <button onclick="closeModal('modalTahun')" class="px-3 py-1.5 rounded border">Batal</button>
-          <button onclick="changeTahunAnggaran()" class="px-4 py-1.5 rounded bg-sky-700 text-white font-semibold">Terapkan TA</button>
-        </div>
       </div>
+      <div class="login-group">
+        <label for="login-user">ID Pengguna / Username</label>
+        <input type="text" id="login-user" autocomplete="off" placeholder="Masukkan ID Pengguna" required />
+      </div>
+      <div class="login-group">
+        <label for="login-pass">Kata Sandi / Password</label>
+        <input type="password" id="login-pass" autocomplete="new-password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn-login">MASUK KE SIKASAN</button>
+      <div id="login-error" class="login-error">ID Pengguna atau Kata Sandi tidak sesuai!</div>
+    </form>
+    <div class="login-footer">
+      Akses Terbatas • Perangkat Desa Air Nyatoh
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. MAIN APPLICATION SHELL ==================== -->
+<div id="app-shell">
+  <!-- Top Window Bar -->
+  <div class="win-titlebar">
+    <div class="win-titlebar-left">
+      <span class="win-title-icon">S</span>
+      <span>SIKASAN - Sistem Keuangan Desa Air Nyatoh</span>
+    </div>
+    <div style="font-size:11px; color:#cfd8dc;">Kabupaten Bangka Barat • TA <span id="top-ta">2026</span></div>
+  </div>
+
+  <!-- Sub-header Toolbar -->
+  <div class="app-subbar">
+    <div class="subbar-left">
+      <span class="app-brand-pill">🏛️ Aplikasi Sistem Tatakelola Keuangan Desa - SIKASAN</span>
+      <span class="theme-badge">Tampilan: Siskeudes Klasik</span>
+    </div>
+    <div class="subbar-right">
+      <span id="firebase-status-pill" class="status-pill" onclick="openModal('modal-cloud')" title="Klik untuk cek koneksi Firebase & Google Drive">
+        ✓ Menghubungkan Cloud...
+      </span>
+      <button class="tool-chip" onclick="openWindow('win-monitoring')">📊 Cek Sisa Pagu</button>
+      <button class="tool-chip" onclick="exportAllJSON()">💾 Export JSON</button>
+      <button class="tool-chip" onclick="toggleFullscreen()">⛶ Fullscreen</button>
     </div>
   </div>
 
-  <!-- MODAL: KONFIGURASI FIREBASE & GOOGLE DRIVE -->
-  <div id="modalCloud" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-lg border border-slate-300 max-w-2xl w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2 mb-3">
-        <h3 class="font-bold text-slate-800">☁️ Konfigurasi Cloud: Firebase Database & Google Drive</h3>
-        <button onclick="closeModal('modalCloud')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+  <!-- Classic Menu Bar -->
+  <div class="menubar" id="main-menubar">
+    <div class="menu-item">
+      <button class="menu-btn" onclick="toggleMenu(this)">📁 File ▾</button>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="openModal('modal-profil')"><span>🏛️ Profil Desa & Pejabat Penandatangan</span></div>
+        <div class="dropdown-item" onclick="openModal('modal-users')"><span>🔐 Manajemen Akun & Ganti Password</span></div>
+        <div class="dropdown-item" onclick="openModal('modal-cloud')"><span>☁️ Konfigurasi Firebase & Google Drive</span></div>
+        <div class="dropdown-sep"></div>
+        <div class="dropdown-item" onclick="logoutApp()"><span>🚪 Keluar / Kunci Aplikasi (Logout)</span></div>
       </div>
-      <div class="space-y-4 text-xs sm:text-sm">
-        <div class="bg-amber-50 border border-amber-200 rounded p-3 text-amber-900">
-          <b>Info Arsitektur:</b> Aplikasi tetap berjalan normal secara lokal (offline-first). Isi konfigurasi di bawah ini agar data otomatis tersinkronisasi <i>real-time</i> ke <b>Firebase</b> dan unggahan file langsung masuk ke folder <b>Google Drive Desa Air Nyatoh</b>.
+    </div>
+
+    <div class="menu-item">
+      <button class="menu-btn" onclick="toggleMenu(this)">📝 Input Data ▾</button>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="openWindow('win-apbdes')"><span>💰 Input APBDes (Bidang, Kegiatan, Objek & Sumber Dana)</span></div>
+        <div class="dropdown-item" onclick="openWindow('win-spp')"><span>📄 SPP Pelaksana Kegiatan (Terintegrasi Pagu)</span></div>
+        <div class="dropdown-item" onclick="openWindow('win-monitoring')"><span>📊 Monitoring Serapan & Sisa Anggaran per Rekening</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <button class="menu-btn" onclick="toggleMenu(this)">📒 Buku Kas ▾</button>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="openWindow('win-bku')"><span>📘 Buku Kas Umum (BKU) & Pencairan SPP</span></div>
+        <div class="dropdown-item" onclick="openWindow('win-monitoring')"><span>📗 Buku Pembantu Rincian Objek Belanja</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <button class="menu-btn" onclick="toggleMenu(this)">🧾 SPJ & Laporan ▾</button>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="openWindow('win-monitoring')"><span>📑 Laporan Realisasi APBDes per Sumber Dana</span></div>
+        <div class="dropdown-item" onclick="printLaporanAPBDes()"><span>🖨️ Cetak Rekapitulasi APBDes & Realisasi</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <button class="menu-btn" onclick="toggleMenu(this)">📤 Impor/Ekspor ▾</button>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="exportExcelLengkap()"><span>📗 Export Laporan Lengkap ke Excel (.xlsx)</span></div>
+        <div class="dropdown-item" onclick="exportAllJSON()"><span>💾 Backup Data SIKASAN (.json)</span></div>
+        <div class="dropdown-item" onclick="document.getElementById('import-json-file').click()"><span>📂 Restore / Impor Backup (.json)</span></div>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="import-json-file" accept=".json" style="display:none" onchange="importAllJSON(event)" />
+
+  <!-- Motto Bar -->
+  <div class="motto-bar">
+    Mewujudkan Tatakelola Keuangan Desa Air Nyatoh yang Akuntabel dan Transparan
+  </div>
+
+  <!-- ================= DESKTOP WORKSPACE ================= -->
+  <div class="desktop-canvas">
+    <div class="wallpaper-header">
+      <div class="pemkab-crest" title="Pemerintah Kabupaten Bangka Barat">
+        <div style="font-size:20px;">🛡️</div>
+        <span>BANGKA<br>BARAT</span>
+      </div>
+      <div class="pemkab-title-box">
+        <h2>PEMERINTAH KABUPATEN BANGKA BARAT</h2>
+        <p>PEMERINTAH DESA AIR NYATOH • KECAMATAN SIMPANG TERITIP</p>
+        <small>TAHUN ANGGARAN <span id="wall-ta">2026</span></small>
+      </div>
+    </div>
+
+    <div class="wallpaper-center">
+      <h1>SIKASAN</h1>
+      <p>SISTEM KEUANGAN DESA AIR NYATOH</p>
+      <div class="sub-desa">Terintegrasi APBDes &bull; SPP Pelaksana Kegiatan &bull; Monitoring Pagu Real-Time</div>
+    </div>
+
+    <div class="palm-horizon"></div>
+
+    <!-- ===================================================================== -->
+    <!-- WINDOW 1: INPUT APBDES (BIDANG -> KEGIATAN -> OBJEK -> SUMBER DANA)   -->
+    <!-- ===================================================================== -->
+    <div id="win-apbdes" class="siskeudes-window">
+      <div class="win-header">
+        <span>:: Penganggaran APBDes — Bidang, Kegiatan, Objek Belanja & Sumber Dana</span>
+        <button class="win-close-x" onclick="closeAllWindows()">✕</button>
+      </div>
+      <div class="win-green-banner">PEMERINTAH DESA AIR NYATOH</div>
+      <div class="win-subtitle">INPUT ANGGARAN PENDAPATAN DAN BELANJA DESA (APBDes)</div>
+
+      <div class="win-body">
+        <!-- KPI Summary -->
+        <div class="kpi-row" id="apbdes-kpi-row"></div>
+
+        <!-- Filter Strip -->
+        <div class="filter-strip">
+          <select id="filter-apbdes-bidang" onchange="renderAPBDesTable()">
+            <option value="">-- Semua Bidang (01 - 05) --</option>
+          </select>
+          <select id="filter-apbdes-sd" onchange="renderAPBDesTable()">
+            <option value="">-- Semua Sumber Dana --</option>
+          </select>
+          <input type="text" id="search-apbdes" placeholder="Cari kode/nama kegiatan, objek belanja, atau uraian..." oninput="renderAPBDesTable()" />
+          <div class="summary-counter" id="apbdes-counter">0 Item • Rp 0,00</div>
         </div>
 
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">1. URL Web App Google Apps Script (Jembatan Google Drive)</label>
-          <input type="text" id="cfgDriveUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full border border-slate-300 rounded px-3 py-2 font-mono text-xs" />
-          <p class="text-[11px] text-slate-500 mt-1">Tempel URL hasil Deploy file <code>Code.gs</code> sebagai Web App (Akses: Anyone).</p>
+        <!-- Grid Table -->
+        <div class="grid-wrapper">
+          <table class="sis-table">
+            <thead>
+              <tr>
+                <th style="width:75px;">Kode Keg</th>
+                <th>Nama Kegiatan</th>
+                <th style="width:75px;">Rekening</th>
+                <th>Objek Belanja & Uraian RAB</th>
+                <th style="width:75px;" class="center">Sumber</th>
+                <th style="width:125px;" class="num">Pagu APBDes</th>
+                <th style="width:125px;" class="num">Terpakai (SPP)</th>
+                <th style="width:125px;" class="num">Sisa Anggaran</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-apbdes"></tbody>
+          </table>
         </div>
 
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">2. Firebase Config JSON (Realtime Database)</label>
-          <textarea id="cfgFirebaseJson" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "databaseURL": "https://nama-project-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "..."}' class="w-full border border-slate-300 rounded px-3 py-2 font-mono text-xs"></textarea>
-          <p class="text-[11px] text-slate-500 mt-1">Salin objek konfigurasi Firebase Web App Anda (pastikan <code>databaseURL</code> tercantum).</p>
-        </div>
+        <!-- Detail Form -->
+        <div class="detail-box">
+          <div class="form-grid">
+            <div class="col-2 f-label">Bidang</div>
+            <div class="col-10">
+              <select id="apb-bidang" class="f-select" onchange="onChangeAPBBidang()" disabled></select>
+            </div>
 
-        <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t">
-          <button onclick="testDriveConnection()" class="px-3 py-1.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 font-semibold hover:bg-emerald-100">
-            🔌 Uji Koneksi Drive
-          </button>
-          <div class="flex gap-2">
-            <button onclick="closeModal('modalCloud')" class="px-3 py-1.5 rounded border">Tutup</button>
-            <button onclick="saveCloudConfig()" class="px-4 py-1.5 rounded bg-[#5b1525] text-white font-semibold hover:bg-[#3e0d18]">💾 Simpan & Hubungkan</button>
+            <div class="col-2 f-label">Kegiatan</div>
+            <div class="col-10">
+              <select id="apb-kegiatan" class="f-select" disabled></select>
+            </div>
+
+            <div class="col-2 f-label">Objek Belanja</div>
+            <div class="col-6">
+              <select id="apb-objek" class="f-select" disabled></select>
+            </div>
+
+            <div class="col-2 f-label" style="text-align:right;">Sumber Dana</div>
+            <div class="col-2">
+              <select id="apb-sumber" class="f-select" disabled></select>
+            </div>
+
+            <div class="col-2 f-label">Uraian Rincian</div>
+            <div class="col-6">
+              <input type="text" id="apb-uraian" class="f-input" placeholder="Contoh: Pengadaan ATK Kantor Desa / Honorarium Pelaksana..." readonly />
+            </div>
+
+            <div class="col-2 f-label" style="text-align:right;">Jumlah Pagu (Rp)</div>
+            <div class="col-2">
+              <input type="number" id="apb-pagu" class="f-input num" min="0" step="100" placeholder="0" readonly />
+            </div>
           </div>
         </div>
       </div>
+
+      <div class="win-actionbar">
+        <button class="btn-sis" id="btn-apb-tambah" onclick="startAddAPBDes()">➕ Tambah</button>
+        <button class="btn-sis" id="btn-apb-ubah" onclick="startEditAPBDes()" disabled>✏️ Ubah</button>
+        <button class="btn-sis danger" id="btn-apb-hapus" onclick="deleteAPBDes()" disabled>🗑️ Hapus</button>
+        <button class="btn-sis primary" id="btn-apb-simpan" onclick="saveAPBDes()" disabled>💾 Simpan</button>
+        <button class="btn-sis" id="btn-apb-batal" onclick="cancelAPBDes()" disabled>↩️ Batal</button>
+        <button class="btn-sis" onclick="closeAllWindows()">✖ Tutup</button>
+      </div>
     </div>
+
+    <!-- ===================================================================== -->
+    <!-- WINDOW 2: SPP PELAKSANA KEGIATAN (TERINTEGRASI DENGAN PAGU APBDES)    -->
+    <!-- ===================================================================== -->
+    <div id="win-spp" class="siskeudes-window">
+      <div class="win-header">
+        <span>:: SPP Pelaksana Kegiatan (Terintegrasi Real-Time dengan Pagu APBDes)</span>
+        <button class="win-close-x" onclick="closeAllWindows()">✕</button>
+      </div>
+      <div class="win-green-banner">PEMERINTAH DESA AIR NYATOH</div>
+      <div class="win-subtitle">SURAT PERMINTAAN PEMBAYARAN (SPP) — DEFINITIF / PANJAR</div>
+
+      <div class="win-body">
+        <!-- Filter Strip -->
+        <div class="filter-strip">
+          <input type="text" id="search-spp" placeholder="Cari No SPP, kegiatan, objek belanja, sumber dana..." oninput="renderSPPTable()" />
+          <select id="filter-spp-sd" onchange="renderSPPTable()">
+            <option value="">-- Semua Sumber Dana --</option>
+          </select>
+          <div class="summary-counter" id="spp-counter">0 SPP • Rp 0,00</div>
+        </div>
+
+        <!-- Grid Table -->
+        <div class="grid-wrapper">
+          <table class="sis-table">
+            <thead>
+              <tr>
+                <th style="width:90px;">Tgl SPP</th>
+                <th style="width:75px;">No SPP</th>
+                <th>Kegiatan & Objek Belanja</th>
+                <th style="width:75px;" class="center">Sumber</th>
+                <th style="width:130px;" class="num">Jumlah SPP</th>
+                <th style="width:125px;" class="num">Sisa Pagu Rek.</th>
+                <th style="width:110px;" class="center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-spp"></tbody>
+          </table>
+        </div>
+
+        <!-- REAL-TIME BUDGET INTEGRATION MONITOR -->
+        <div class="budget-monitor-card" id="spp-budget-card">
+          <div class="bm-item">
+            <small>1. Pagu Anggaran APBDes</small>
+            <strong class="bm-pagu" id="bm-pagu">Rp 0,00</strong>
+          </div>
+          <div class="bm-item">
+            <small>2. Sudah Digunakan (SPP Lain)</small>
+            <strong class="bm-used" id="bm-used">Rp 0,00</strong>
+          </div>
+          <div class="bm-item">
+            <small>3. Sisa Pagu Tersedia</small>
+            <strong class="bm-avail" id="bm-avail">Rp 0,00</strong>
+          </div>
+          <div class="bm-item">
+            <small>4. Sisa Setelah SPP Ini</small>
+            <strong class="bm-after" id="bm-after">Rp 0,00</strong>
+          </div>
+        </div>
+
+        <!-- Detail Form -->
+        <div class="detail-box">
+          <div class="form-grid">
+            <div class="col-2 f-label">No SPP</div>
+            <div class="col-2">
+              <input type="text" id="spp-no" class="f-input" placeholder="001/SPP/2026" readonly />
+            </div>
+
+            <div class="col-2 f-label" style="text-align:right;">Tanggal SPP</div>
+            <div class="col-2">
+              <input type="date" id="spp-tgl" class="f-input" readonly />
+            </div>
+
+            <div class="col-2 f-label" style="text-align:right;">Jenis & Status</div>
+            <div class="col-2">
+              <select id="spp-status" class="f-select" disabled>
+                <option value="ACC - Belum dibayar">ACC - Belum dibayar</option>
+                <option value="ACC - Sudah Cair">ACC - Sudah Cair</option>
+                <option value="Draft">Draft</option>
+              </select>
+            </div>
+
+            <div class="col-2 f-label">Item Anggaran APBDes</div>
+            <div class="col-10">
+              <select id="spp-apbdes-id" class="f-select" onchange="updateSPPBudgetPreview()" disabled>
+                <option value="">-- Pilih Kegiatan + Objek Belanja + Sumber Dana dari APBDes --</option>
+              </select>
+            </div>
+
+            <div class="col-2 f-label">Uraian Keperluan</div>
+            <div class="col-10">
+              <input type="text" id="spp-uraian" class="f-input" placeholder="Uraian keperluan pencairan dana..." readonly />
+            </div>
+
+            <div class="col-2 f-label">Jumlah SPP (Rp)</div>
+            <div class="col-4">
+              <input type="number" id="spp-jumlah" class="f-input num" min="0" step="100" oninput="updateSPPBudgetPreview()" readonly />
+            </div>
+
+            <div class="col-2 f-label" style="text-align:right;">Penerima / Pelaksana</div>
+            <div class="col-4">
+              <input type="text" id="spp-penerima" class="f-input" placeholder="Nama Pelaksana Kegiatan / Pihak Ketiga" readonly />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="win-actionbar">
+        <button class="btn-sis" id="btn-spp-tambah" onclick="startAddSPP()">➕ Tambah</button>
+        <button class="btn-sis" id="btn-spp-ubah" onclick="startEditSPP()" disabled>✏️ Ubah</button>
+        <button class="btn-sis danger" id="btn-spp-hapus" onclick="deleteSPP()" disabled>🗑️ Hapus</button>
+        <button class="btn-sis primary" id="btn-spp-simpan" onclick="saveSPP()" disabled>💾 Simpan</button>
+        <button class="btn-sis" id="btn-spp-batal" onclick="cancelSPP()" disabled>↩️ Batal</button>
+        <button class="btn-sis" id="btn-spp-cetak" onclick="printSingleSPP()" disabled>🖨️ Cetak SPP</button>
+        <button class="btn-sis" onclick="closeAllWindows()">✖ Tutup</button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- WINDOW 3: MONITORING SERAPAN & SISA ANGGARAN PER REKENING & SUMBER    -->
+    <!-- ===================================================================== -->
+    <div id="win-monitoring" class="siskeudes-window">
+      <div class="win-header">
+        <span>:: Monitoring Realisasi & Sisa Pagu Anggaran (APBDes vs SPP)</span>
+        <button class="win-close-x" onclick="closeAllWindows()">✕</button>
+      </div>
+      <div class="win-green-banner">KONTROL PAGU & REALISASI ANGGARAN DESA AIR NYATOH</div>
+      <div class="win-subtitle">REKAPITULASI PENGGUNAAN ANGGARAN PER KEGIATAN, OBJEK BELANJA & SUMBER DANA</div>
+
+      <div class="win-body">
+        <div class="kpi-row" id="mon-kpi-row"></div>
+
+        <div class="filter-strip">
+          <select id="mon-filter-sd" onchange="renderMonitoringTable()">
+            <option value="">-- Semua Sumber Dana (DDS, ADD, PBH, PADes, PBP, PBK, DLL) --</option>
+          </select>
+          <input type="text" id="mon-search" placeholder="Filter kegiatan atau rekening..." oninput="renderMonitoringTable()" />
+          <button class="btn-sis" onclick="printLaporanAPBDes()">🖨️ Cetak Rekap</button>
+          <button class="btn-sis primary" onclick="exportExcelLengkap()">📗 Export Excel</button>
+        </div>
+
+        <div class="grid-wrapper tall">
+          <table class="sis-table">
+            <thead>
+              <tr>
+                <th style="width:75px;">Kode</th>
+                <th>Kegiatan & Objek Belanja</th>
+                <th style="width:70px;" class="center">Sumber</th>
+                <th style="width:125px;" class="num">Pagu APBDes</th>
+                <th style="width:65px;" class="center">Jml SPP</th>
+                <th style="width:125px;" class="num">Digunakan (SPP)</th>
+                <th style="width:125px;" class="num">Sisa Anggaran</th>
+                <th style="width:110px;" class="center">Serapan</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-monitoring"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="win-actionbar">
+        <button class="btn-sis" onclick="closeAllWindows()">✖ Tutup</button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- WINDOW 4: BUKU KAS UMUM (BKU) OTOMATIS DARI SPP                       -->
+    <!-- ===================================================================== -->
+    <div id="win-bku" class="siskeudes-window">
+      <div class="win-header">
+        <span>:: Buku Kas Umum (BKU) — Otomatis Terhubung dengan Pencairan SPP</span>
+        <button class="win-close-x" onclick="closeAllWindows()">✕</button>
+      </div>
+      <div class="win-green-banner">BUKU KAS UMUM DESA AIR NYATOH</div>
+      <div class="win-subtitle">MUTASI PENERIMAAN PAGU & PENGELUARAN REALISASI SPP</div>
+
+      <div class="win-body">
+        <div class="grid-wrapper tall">
+          <table class="sis-table">
+            <thead>
+              <tr>
+                <th style="width:90px;">Tanggal</th>
+                <th style="width:95px;">No Bukti / SPP</th>
+                <th>Uraian Transaksi</th>
+                <th style="width:70px;" class="center">Sumber</th>
+                <th style="width:130px;" class="num">Pengeluaran (SPP)</th>
+                <th style="width:130px;" class="num">Akumulasi Belanja</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-bku"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="win-actionbar">
+        <button class="btn-sis" onclick="closeAllWindows()">✖ Tutup</button>
+      </div>
+    </div>
+
   </div>
 
-  <script src="master-data.js"></script>
-  <script src="app.js"></script>
+  <!-- Bottom Classic Status Bar -->
+  <div class="status-footer">
+    <div>Copyright &copy; 2026 SIKASAN - Pemerintah Desa Air Nyatoh</div>
+    <div id="footer-clock">Kamis, 10 Desember 2026</div>
+    <div id="footer-user">Login : BENDAHARA, Tahun 2026</div>
+    <div id="footer-db">Database: Menghubungkan...</div>
+  </div>
+</div>
+
+<!-- ==================== MODALS (PROFIL, USER/PASSWORD, CLOUD) ==================== -->
+<div id="modal-profil" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="win-header">
+      <span>🏛️ Profil Desa & Pejabat Penandatangan</span>
+      <button class="win-close-x" onclick="closeModal('modal-profil')">✕</button>
+    </div>
+    <div class="win-body">
+      <div class="form-grid">
+        <div class="col-4 f-label">Nama Desa</div>
+        <div class="col-8"><input type="text" id="prof-desa" class="f-input" /></div>
+        <div class="col-4 f-label">Kecamatan</div>
+        <div class="col-8"><input type="text" id="prof-kec" class="f-input" /></div>
+        <div class="col-4 f-label">Kabupaten</div>
+        <div class="col-8"><input type="text" id="prof-kab" class="f-input" /></div>
+        <div class="col-4 f-label">Nama Kepala Desa</div>
+        <div class="col-8"><input type="text" id="prof-kades" class="f-input" /></div>
+        <div class="col-4 f-label">Sekretaris Desa (PPKD)</div>
+        <div class="col-8"><input type="text" id="prof-sekdes" class="f-input" /></div>
+        <div class="col-4 f-label">Kaur Keuangan / Bendahara</div>
+        <div class="col-8"><input type="text" id="prof-kaur" class="f-input" /></div>
+      </div>
+    </div>
+    <div class="win-actionbar">
+      <button class="btn-sis primary" onclick="saveProfil()">💾 Simpan Profil</button>
+      <button class="btn-sis" onclick="closeModal('modal-profil')">✖ Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-users" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="win-header">
+      <span>🔐 Manajemen Akun & Kata Sandi SIKASAN</span>
+      <button class="win-close-x" onclick="closeModal('modal-users')">✕</button>
+    </div>
+    <div class="win-body">
+      <p style="margin:0 0 6px; font-size:11.5px; color:#37474f;">
+        Kata sandi disembunyikan demi keamanan. Anda dapat menambahkan akun perangkat desa lain atau mengubah kata sandi akun utama.
+      </p>
+      <div class="grid-wrapper" style="max-height:150px;">
+        <table class="sis-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Nama / Jabatan</th>
+              <th>Role</th>
+              <th class="center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-users"></tbody>
+        </table>
+      </div>
+      <div class="detail-box">
+        <div class="form-grid">
+          <div class="col-4 f-label">Username Baru / Edit</div>
+          <div class="col-8"><input type="text" id="usr-name" class="f-input" placeholder="Contoh: admin / sekdes / kades" /></div>
+          <div class="col-4 f-label">Nama Lengkap / Jabatan</div>
+          <div class="col-8"><input type="text" id="usr-title" class="f-input" placeholder="Contoh: Kaur Keuangan Desa Air Nyatoh" /></div>
+          <div class="col-4 f-label">Role Akses</div>
+          <div class="col-8">
+            <select id="usr-role" class="f-select">
+              <option value="BENDAHARA">BENDAHARA / ADMIN</option>
+              <option value="SEKDES">SEKRETARIS DESA (VERIFIKATOR)</option>
+              <option value="KADES">KEPALA DESA (OTORISATOR)</option>
+            </select>
+          </div>
+          <div class="col-4 f-label">Kata Sandi Baru</div>
+          <div class="col-8"><input type="password" id="usr-pass" class="f-input" autocomplete="new-password" placeholder="Masukkan kata sandi baru" /></div>
+        </div>
+      </div>
+    </div>
+    <div class="win-actionbar">
+      <button class="btn-sis primary" onclick="saveUserAccount()">💾 Simpan Akun</button>
+      <button class="btn-sis" onclick="closeModal('modal-users')">✖ Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-cloud" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="win-header">
+      <span>☁️ Status Sinkronisasi Firebase Realtime Database</span>
+      <button class="win-close-x" onclick="closeModal('modal-cloud')">✕</button>
+    </div>
+    <div class="win-body">
+      <div style="background:#e8f5e9; border:1px solid #81c784; padding:10px; border-radius:4px; color:#1b5e20;">
+        <strong>Project Firebase Terhubung:</strong> <code>sikasan</code> (Region: <code>asia-southeast1</code>)<br/>
+        <small>Setiap perubahan APBDes maupun SPP otomatis tersinkronisasi secara real-time antar komputer Kantor Desa Air Nyatoh.</small>
+      </div>
+      <label class="f-label" style="margin-top:6px;">Firebase Config JSON:</label>
+      <textarea id="cloud-json-box" class="f-textarea" rows="8" style="font-family:monospace; font-size:11px;"></textarea>
+    </div>
+    <div class="win-actionbar">
+      <button class="btn-sis primary" onclick="saveCloudConfig()">💾 Simpan & Hubungkan Ulang</button>
+      <button class="btn-sis" onclick="closeModal('modal-cloud')">✖ Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Print Area -->
+<div id="print-area" style="display:none;"></div>
+
+<script src="master-data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
