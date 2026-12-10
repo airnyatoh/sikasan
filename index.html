@@ -30,10 +30,10 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #cfd8dc; color: var(--text-main); font-size: 12px; }
 
-    /* ================= LOGIN SCREEN (NO PASSWORD HINTS) ================= */
+    /* ================= LOGIN SCREEN (NUANSA PESISIR & MAROON-EMAS) ================= */
     #login-screen {
       position: fixed; inset: 0; z-index: 9999;
-      background: linear-gradient(160deg, #1b4332 0%, #2d6a4f 45%, #5b1525 100%);
+      background: linear-gradient(160deg, #0b3c5d 0%, #1d6fa5 48%, #5b1525 100%);
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .login-card {
@@ -44,15 +44,14 @@
       background: linear-gradient(180deg, #5b1525 0%, #3e0d18 100%);
       color: #fff; padding: 18px 20px; text-align: center; border-bottom: 3px solid #c99a3b;
     }
+    /* Logo Login Tanpa Kotak Putih */
     .login-logo-wrap {
-      width: 68px; height: 68px; margin: 0 auto 8px;
-      background: rgba(255, 255, 255, 0.95);
-      border: 2px solid #c99a3b; border-radius: 10px;
-      padding: 5px; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      width: 76px; height: 76px; margin: 0 auto 8px;
+      display: flex; align-items: center; justify-content: center;
     }
     .login-logo-wrap img {
       width: 100%; height: 100%; object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.55));
     }
     .login-header .badge-pemkab {
       display: inline-block; background: rgba(201,154,59,0.22); border: 1px solid #c99a3b;
@@ -95,9 +94,10 @@
       font-size: 12px; font-weight: 600; border-bottom: 1px solid #0e1611;
     }
     .win-titlebar-left { display: flex; align-items: center; gap: 8px; }
+    /* Mini Logo Tanpa Kotak Putih */
     .win-title-icon {
-      width: 18px; height: 18px; border-radius: 3px; background: #ffffff;
-      display: inline-flex; align-items: center; justify-content: center; padding: 1px; overflow: hidden;
+      width: 18px; height: 18px;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .win-title-icon img {
       width: 100%; height: 100%; object-fit: contain;
@@ -114,7 +114,7 @@
       font-weight: 700; color: #1b5e20; font-size: 12.5px; display: flex; align-items: center; gap: 6px;
     }
     .theme-badge {
-      background: #fff3e0; border: 1px solid #ffb74d; color: #8d4900;
+      background: #e0f7fa; border: 1px solid #4dd0e1; color: #006064;
       padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600;
     }
     .subbar-right { display: flex; align-items: center; gap: 6px; }
@@ -163,52 +163,64 @@
       font-weight: 700; color: #2c4a32; font-size: 11.5px; letter-spacing: 0.3px;
     }
 
-    /* ================= DESKTOP WALLPAPER (OIL PALM SISKEUDES STYLE) ================= */
+    /* ================= DESKTOP WALLPAPER (NUANSA PESISIR AIR NYATOH) ================= */
     .desktop-canvas {
       flex: 1; position: relative; overflow: hidden;
-      background: linear-gradient(180deg, #dce6eb 0%, #e9f0f2 52%, #a8c686 52.5%, #7ca655 100%);
+      background: linear-gradient(
+        180deg,
+        #cbe5f6 0%,
+        #e6f4fa 44%,
+        #1e88e5 44.3%,
+        #0277bd 64%,
+        #00838f 76%,
+        #f3dfb9 76.5%,
+        #e6c68a 100%
+      );
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .wallpaper-header {
       position: relative; z-index: 2; padding: 14px 24px;
       display: flex; align-items: flex-start; justify-content: space-between;
     }
+    /* Logo Pojok Kiri Atas Tanpa Kotak Putih */
     .pemkab-crest {
-      width: 68px; height: 74px; background: #fff; border: 2px solid #1b5e20; border-radius: 8px;
+      width: 72px; height: 78px;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.18); padding: 5px; overflow: hidden;
     }
     .pemkab-crest img {
       width: 100%; height: 100%; object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));
     }
     .pemkab-title-box { text-align: right; }
     .pemkab-title-box h2 {
-      margin: 0; font-size: 16px; font-weight: 800; color: #1c2833; letter-spacing: 0.6px;
-      text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+      margin: 0; font-size: 16px; font-weight: 800; color: #102a43; letter-spacing: 0.6px;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.85);
     }
-    .pemkab-title-box p { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: #37474f; }
+    .pemkab-title-box p { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: #1f3a52; }
     .pemkab-title-box small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: #5b1525; }
 
     .wallpaper-center {
-      position: relative; z-index: 2; text-align: center; margin-top: -20px; pointer-events: none;
+      position: relative; z-index: 2; text-align: center; margin-top: -28px; pointer-events: none;
     }
     .wallpaper-center h1 {
-      margin: 0; font-size: 46px; font-weight: 900; letter-spacing: 3px; color: #1b6e23;
-      text-shadow: 2px 2px 0 #ffffff, -1px -1px 0 #ffffff, 0 4px 10px rgba(0,0,0,0.15);
+      margin: 0; font-size: 46px; font-weight: 900; letter-spacing: 3px; color: #0d47a1;
+      text-shadow: 2px 2px 0 #ffffff, -1px -1px 0 #ffffff, 0 4px 10px rgba(0,0,0,0.2);
     }
     .wallpaper-center p {
-      margin: 2px 0 0; font-size: 19px; font-weight: 800; letter-spacing: 1.5px; color: #1e5622;
-      text-shadow: 1px 1px 0 #ffffff;
+      margin: 2px 0 0; font-size: 19px; font-weight: 800; letter-spacing: 1.5px; color: #ffffff;
+      text-shadow: 0 2px 5px rgba(0, 40, 75, 0.85);
     }
     .wallpaper-center .sub-desa {
-      display: inline-block; margin-top: 8px; background: rgba(91, 21, 37, 0.9); color: #ffd54f;
+      display: inline-block; margin-top: 8px; background: rgba(91, 21, 37, 0.92); color: #ffd54f;
       padding: 4px 14px; border-radius: 14px; font-size: 12px; font-weight: 700; border: 1px solid #c99a3b;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
     }
 
-    .palm-horizon {
-      width: 100%; height: 210px; position: relative; z-index: 1; pointer-events: none;
+    /* Panorama Pesisir: Ombak Laut, Bagan Tancap, Perahu Nelayan & Kelapa Pantai */
+    .coastal-horizon {
+      width: 100%; height: 225px; position: relative; z-index: 1; pointer-events: none;
       background-repeat: repeat-x; background-position: bottom center;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='210' viewBox='0 0 320 210'%3E%3Cg opacity='0.35'%3E%3Crect x='45' y='110' width='8' height='80' fill='%234e342e'/%3E%3Cpath d='M49 112 Q20 90 5 108 Q25 102 49 112 Z' fill='%232e7d32'/%3E%3Cpath d='M49 112 Q78 90 93 108 Q73 102 49 112 Z' fill='%232e7d32'/%3E%3Cpath d='M49 112 Q25 75 12 85 Q32 88 49 112 Z' fill='%23388e3c'/%3E%3Cpath d='M49 112 Q73 75 86 85 Q66 88 49 112 Z' fill='%23388e3c'/%3E%3Crect x='205' y='115' width='8' height='75' fill='%234e342e'/%3E%3Cpath d='M209 117 Q180 95 165 113 Q185 107 209 117 Z' fill='%232e7d32'/%3E%3Cpath d='M209 117 Q238 95 253 113 Q233 107 209 117 Z' fill='%232e7d32'/%3E%3C/g%3E%3Cg%3E%3Crect x='122' y='88' width='12' height='122' fill='%235d4037'/%3E%3Ccircle cx='123' cy='92' r='6' fill='%23e65100'/%3E%3Ccircle cx='133' cy='92' r='6' fill='%23ef6c00'/%3E%3Cpath d='M128 88 Q80 55 52 82 Q88 74 128 88 Z' fill='%231b5e20'/%3E%3Cpath d='M128 88 Q176 55 204 82 Q168 74 128 88 Z' fill='%231b5e20'/%3E%3Cpath d='M128 88 Q85 35 60 52 Q95 56 128 88 Z' fill='%232e7d32'/%3E%3Cpath d='M128 88 Q171 35 196 52 Q161 56 128 88 Z' fill='%232e7d32'/%3E%3Cpath d='M128 88 Q105 22 88 28 Q112 45 128 88 Z' fill='%2343a047'/%3E%3Cpath d='M128 88 Q151 22 168 28 Q144 45 128 88 Z' fill='%2343a047'/%3E%3Cpath d='M128 88 Q90 85 72 112 Q102 96 128 88 Z' fill='%2333691e'/%3E%3Cpath d='M128 88 Q166 85 184 112 Q154 96 128 88 Z' fill='%2333691e'/%3E%3C/g%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='225' viewBox='0 0 480 225'%3E%3C!-- Ombak dan riak air laut --%3E%3Cpath d='M0 55 Q60 48 120 55 T240 55 T360 55 T480 55' fill='none' stroke='%2381d4fa' stroke-width='2' opacity='0.55'/%3E%3Cpath d='M20 82 Q90 74 160 82 T300 82 T480 82' fill='none' stroke='%23b3e5fc' stroke-width='2.2' opacity='0.6'/%3E%3Cpath d='M0 112 Q80 104 160 112 T320 112 T480 112' fill='none' stroke='%23e0f7fa' stroke-width='2.5' opacity='0.65'/%3E%3C!-- Bagan Tancap Khas Bangka di Tengah Laut --%3E%3Cg opacity='0.88'%3E%3Cline x1='335' y1='26' x2='335' y2='62' stroke='%234e342e' stroke-width='2'/%3E%3Cline x1='352' y1='26' x2='352' y2='62' stroke='%234e342e' stroke-width='2'/%3E%3Cline x1='370' y1='26' x2='370' y2='62' stroke='%234e342e' stroke-width='2'/%3E%3Cline x1='387' y1='26' x2='387' y2='62' stroke='%234e342e' stroke-width='2'/%3E%3Crect x='332' y='36' width='58' height='3' fill='%236d4c41'/%3E%3Cpolygon points='346,24 361,15 376,24' fill='%235b1525'/%3E%3Crect x='349' y='24' width='24' height='12' fill='%23d7ccc8'/%3E%3C/g%3E%3C!-- Perahu Nelayan Pesisir --%3E%3Cg%3E%3Cpath d='M165 92 L225 92 L214 103 L175 103 Z' fill='%235b1525'/%3E%3Cpath d='M168 92 L222 92 L219 95 L171 95 Z' fill='%23ffd54f'/%3E%3Crect x='190' y='83' width='12' height='9' fill='%23ffffff'/%3E%3Cline x1='196' y1='64' x2='196' y2='83' stroke='%233e2723' stroke-width='2'/%3E%3Cpolygon points='196,65 215,79 196,81' fill='%23fff8e1' opacity='0.9'/%3E%3C/g%3E%3C!-- Buih Ombak di Bibir Pantai Pasir --%3E%3Cpath d='M0 144 Q60 136 120 144 T240 144 T360 144 T480 144 L480 153 Q420 146 360 153 T240 153 T120 153 T0 153 Z' fill='%23ffffff' opacity='0.78'/%3E%3C!-- Pohon Kelapa Pesisir Kiri --%3E%3Cg%3E%3Cpath d='M48 225 Q56 160 72 110 L81 112 Q66 162 60 225 Z' fill='%235d4037'/%3E%3Ccircle cx='73' cy='115' r='4.5' fill='%23689f38'/%3E%3Ccircle cx='80' cy='116' r='4.5' fill='%23558b2f'/%3E%3Cpath d='M76 111 Q36 92 14 114 Q46 105 76 111 Z' fill='%231b5e20'/%3E%3Cpath d='M76 111 Q114 90 136 112 Q104 104 76 111 Z' fill='%231b5e20'/%3E%3Cpath d='M76 111 Q42 74 20 86 Q50 88 76 111 Z' fill='%232e7d32'/%3E%3Cpath d='M76 111 Q110 74 132 86 Q102 88 76 111 Z' fill='%232e7d32'/%3E%3Cpath d='M76 111 Q62 66 46 70 Q64 84 76 111 Z' fill='%2343a047'/%3E%3Cpath d='M76 111 Q92 66 108 70 Q90 84 76 111 Z' fill='%2343a047'/%3E%3C/g%3E%3C!-- Pohon Kelapa Pesisir Kanan (Lebih Kecil) --%3E%3Cg opacity='0.9'%3E%3Cpath d='M425 225 Q416 175 404 138 L411 140 Q423 176 433 225 Z' fill='%234e342e'/%3E%3Cpath d='M407 139 Q376 124 358 141 Q384 134 407 139 Z' fill='%232e7d32'/%3E%3Cpath d='M407 139 Q438 124 456 141 Q430 134 407 139 Z' fill='%232e7d32'/%3E%3Cpath d='M407 139 Q382 110 366 118 Q388 120 407 139 Z' fill='%23388e3c'/%3E%3Cpath d='M407 139 Q432 110 448 118 Q426 120 407 139 Z' fill='%23388e3c'/%3E%3C/g%3E%3C/svg%3E");
     }
 
     /* ================= INTERNAL SISKEUDES WINDOW ================= */
@@ -474,7 +486,7 @@
   <div class="app-subbar">
     <div class="subbar-left">
       <span class="app-brand-pill">🏛️ Aplikasi Sistem Tatakelola Keuangan Desa - SIKASAN</span>
-      <span class="theme-badge">Tampilan: Siskeudes Klasik</span>
+      <span class="theme-badge">Desa Pesisir Air Nyatoh</span>
     </div>
     <div class="subbar-right">
       <span id="firebase-status-pill" class="status-pill" onclick="openModal('modal-cloud')" title="Klik untuk cek koneksi Firebase & Google Drive">
@@ -540,7 +552,7 @@
     Mewujudkan Tatakelola Keuangan Desa Air Nyatoh yang Akuntabel dan Transparan
   </div>
 
-  <!-- ================= DESKTOP WORKSPACE ================= -->
+  <!-- ================= DESKTOP WORKSPACE (NUANSA PESISIR) ================= -->
   <div class="desktop-canvas">
     <div class="wallpaper-header">
       <div class="pemkab-crest" title="Pemerintah Desa Air Nyatoh - Kabupaten Bangka Barat">
@@ -559,7 +571,7 @@
       <div class="sub-desa">Terintegrasi APBDes &bull; SPP Pelaksana Kegiatan &bull; Monitoring Pagu Real-Time</div>
     </div>
 
-    <div class="palm-horizon"></div>
+    <div class="coastal-horizon"></div>
 
     <!-- ===================================================================== -->
     <!-- WINDOW 1: INPUT APBDES (BIDANG -> KEGIATAN -> OBJEK -> SUMBER DANA)   -->
